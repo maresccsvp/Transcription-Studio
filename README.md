@@ -4,6 +4,7 @@ An open-source, local, audit-preserving qualitative Machine Learning (Whisper) t
 
 **No installation • Uses On-Device WebGPU Acceleration • Privacy Aware**
 
+Use with EDGE AND CHROME BROWSERS ONLY
 ---
 
 *App designed December 2026 by: Dennis Mares, Center for Crime Science and Violence Prevention, Southern Illinois University Edwardsville.*  
