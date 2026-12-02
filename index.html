@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CCSVP Qualitative Transcription Studio</title>
+  <title>CCSVP Transcription Studio v .02</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* Qualitative transcript boxes: clean, legible, enlarged text */
     .transcript-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      line-height: 1.65;
+      font-size: 13.5px;
+      line-height: 1.7;
     }
     .ts-token {
       cursor: pointer;
@@ -33,61 +35,50 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans w-full">
 
   <!-- Header -->
-  <header class="bg-slate-900 border-b border-slate-800 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow">
-    <div class="flex items-center gap-3">
-      <div>
-        <h1 class="text-base font-bold bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">
-          CCSVP Qualitative Transcription Studio
-        </h1>
-        <p class="text-[10px] text-slate-400 font-mono">WebGPU In-Browser Whisper • Session Persistence • Project Recall</p>
-      </div>
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow w-full">
+    <div>
+      <h1 class="text-base font-bold bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">
+        CCSVP Transcription Studio v .02
+      </h1>
+      <p class="text-[10px] text-slate-400 font-mono">In-Browser Whisper • LLM and Manual Refinement • Full Audit Trail</p>
     </div>
 
-    <!-- Active Hardware & LLM Badges -->
-    <div class="flex items-center gap-2">
-      <span id="backendBadge" class="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-400 font-mono border border-slate-700">
-        Scanning Hardware...
-      </span>
-
-      <div onclick="openConfigModal()" class="flex items-center gap-2 px-3 py-1 bg-slate-950 border border-slate-700/80 hover:border-sky-500 rounded-lg cursor-pointer transition text-xs font-mono" title="Click to edit LLM Configuration">
-        <span class="w-2 h-2 rounded-full bg-emerald-400" id="llmIndicatorDot"></span>
-        <span class="text-slate-400 text-[11px]">LLM:</span>
-        <span id="headerLlmLabel" class="text-sky-300 font-bold max-w-[180px] truncate">Ollama: llama3.1</span>
-      </div>
-    </div>
-
-    <!-- Font Size & Actions -->
-    <div class="flex items-center gap-2 text-xs">
-      <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs">
-        <span class="text-slate-400 text-[11px] mr-1">Font:</span>
-        <button onclick="changeFontSize(-1)" class="px-1.5 py-0.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded font-bold">A-</button>
-        <span id="fontSizeDisplay" class="font-mono text-sky-400 px-1 font-semibold text-[11px]">13px</span>
-        <button onclick="changeFontSize(1)" class="px-1.5 py-0.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded font-bold">A+</button>
-      </div>
-
-      <button onclick="openPriorModal()" class="px-3 py-1.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1.5">
-        ⏮️ Prior Sessions
+    <!-- Unified Header Actions Bar -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btnHardwareStatus" onclick="showHardwareInfo()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+        <span id="hwIcon">⚡</span> <span id="hwLabel">GPU</span>
       </button>
-      <button onclick="saveProjectSession()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded transition font-bold text-xs flex items-center gap-1.5 shadow">
-        💾 Save Session
+
+      <button onclick="openConfigModal()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+        <span>⚙️</span> <span>LLM Setup</span>
       </button>
-      <button onclick="exportAuditSession()" class="px-3 py-1.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1.5">
-        📄 Export .txt
+
+      <button onclick="openPriorModal()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+        <span>⏮️</span> <span>Prior Sessions</span>
       </button>
-      <button onclick="resetSession()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded transition font-medium text-xs">
-        🔄 New
+
+      <button onclick="saveProjectSession()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+        <span>💾</span> <span>Save Session</span>
+      </button>
+
+      <button onclick="exportAuditSession()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+        <span>📄</span> <span>Export .txt</span>
+      </button>
+
+      <button onclick="resetSession()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+        <span>🔄</span> <span>New Session</span>
       </button>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-5 space-y-6">
+  <!-- Full Width Main Workspace -->
+  <main class="flex-1 w-full px-6 py-5 space-y-5">
 
     <!-- PROVENANCE & PERFORMANCE BANNER -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs font-mono grid grid-cols-2 md:grid-cols-6 gap-3 shadow">
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs font-mono grid grid-cols-2 md:grid-cols-6 gap-3 shadow w-full">
       <div>
         <span class="text-slate-500 block">Session ID:</span>
         <span id="metaSessionId" class="text-sky-300 font-bold truncate block">None</span>
@@ -114,50 +105,53 @@
       </div>
     </section>
 
-    <!-- STEP 1: PROJECT DIRECTORY, INGESTION & WHISPER TRANSCRIPTION -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+    <!-- STEP 1: INGESTION, MIC RECORDING & WHISPER TRANSCRIPTION -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4 w-full">
       <div class="flex justify-between items-center">
         <h2 class="font-bold text-sky-400 text-xs uppercase tracking-wider flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 1. Project Directory & Acoustic Transcription
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 1. Ingestion & Whisper Transcription
         </h2>
         <span id="tickerBadge" class="text-xs font-mono text-emerald-400 hidden">⏱️ Transcribing...</span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 bg-slate-950 p-3.5 rounded-lg border border-slate-800 text-xs">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 bg-slate-950 p-3.5 rounded-lg border border-slate-800 text-xs items-end">
+        <!-- Audio Ingestion (File or Mic) -->
+        <div class="xl:col-span-2">
+          <label class="block text-slate-400 mb-1">Audio Source (File or Mic):</label>
+          <div class="flex gap-2">
+            <button type="button" onclick="document.getElementById('mediaUpload').click()" class="flex-1 h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+              <span>📂</span> <span>Open File</span>
+            </button>
+            <input type="file" id="mediaUpload" accept="audio/*,video/*" class="hidden" onchange="handleFileUpload(event)">
+
+            <button type="button" id="btnRecordMic" onclick="toggleMicRecord()" class="flex-1 h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+              <span id="micIcon">🎙️</span> <span id="micLabel">Record Mic</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Project Folder Picker -->
         <div>
           <label class="block text-slate-400 mb-1">Project Folder (Disk):</label>
-          <button type="button" onclick="selectProjectFolder()" id="btnProjectFolder" class="w-full py-1.5 px-2 bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 rounded text-left truncate flex items-center gap-1.5" title="Connect to a local directory for automatic saving and audio archiving">
-            <span>📁</span> <span id="projectFolderLabel">Select Local Folder...</span>
+          <button type="button" onclick="selectProjectFolder()" class="w-full h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-between truncate shadow-sm" title="Connect local project folder">
+            <span class="truncate" id="projectFolderLabel">📁 Select Folder...</span>
           </button>
-        </div>
-
-        <!-- Participant ID -->
-        <div>
-          <label class="block text-slate-400 mb-1">Participant / Session:</label>
-          <input type="text" id="partId" value="Participant_01" oninput="updateSessionNameFromParticipant()" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200 focus:outline-none">
-        </div>
-
-        <!-- Audio File Upload -->
-        <div>
-          <label class="block text-slate-400 mb-1">Select Audio / Video File:</label>
-          <input type="file" id="mediaUpload" accept="audio/*,video/*" class="w-full text-slate-300 text-xs file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-sky-900 file:text-sky-200 cursor-pointer" onchange="handleFileUpload(event)">
         </div>
 
         <!-- Model Picker -->
         <div>
           <label class="block text-slate-400 mb-1">Whisper Model:</label>
-          <select id="modelSelect" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200 focus:outline-none">
+          <select id="modelSelect" class="w-full h-9 bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 focus:outline-none text-xs">
             <option value="onnx-community/whisper-base" selected>Base (~75MB • Recommended)</option>
             <option value="onnx-community/whisper-small">Small (~250MB • High Accuracy)</option>
-            <option value="onnx-community/whisper-large-v3-turbo">Large-v3-Turbo (~800MB • Max Precision)</option>
+            <option value="onnx-community/whisper-large-v3-turbo">Large-v3-Turbo (~800MB • Precision)</option>
           </select>
         </div>
 
         <!-- Timestamp Syntax -->
         <div>
           <label class="block text-slate-400 mb-1">Timestamps:</label>
-          <select id="caqdasFormat" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200 focus:outline-none">
+          <select id="caqdasFormat" class="w-full h-9 bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 focus:outline-none text-xs">
             <option value="nvivo_continuous" selected>NVivo: [00:00:04] (Per Segment)</option>
             <option value="maxqda_continuous">MAXQDA: #00:00:04# (Per Segment)</option>
             <option value="nvivo_30">Periodic NVivo: [00:00:30]</option>
@@ -167,14 +161,17 @@
         </div>
 
         <!-- Action Button -->
-        <div class="flex items-end">
-          <button id="btnTranscribe" onclick="startWhisperTranscription()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold text-xs transition flex items-center justify-center gap-1.5 shadow">
-            ▶ Transcribe Audio
+        <div class="flex gap-2">
+          <button id="btnTranscribe" onclick="startWhisperTranscription()" class="flex-1 h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+            <span>▶</span> <span>Transcribe</span>
+          </button>
+          <button id="btnCancel" onclick="cancelTranscription()" disabled class="h-9 px-3 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center disabled:opacity-30">
+            ⏹
           </button>
         </div>
       </div>
 
-      <!-- Download / Progress Bar -->
+      <!-- Real-Time Chunk Progress Bar -->
       <div id="progressContainer" class="hidden space-y-1.5 bg-slate-950 p-3 rounded-lg border border-slate-800">
         <div class="flex justify-between text-[11px] font-mono">
           <span id="progressStatus" class="text-sky-400">Ready</span>
@@ -192,16 +189,16 @@
             <span>Stage 1 Immutable Raw Transcript</span>
             <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">🔒 Read-Only Record</span>
           </label>
-          <button onclick="copyText('rawText')" class="px-2.5 py-1 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs">
-            📋 Copy Raw
+          <button onclick="copyText('rawText')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+            <span>📋</span> <span>Copy Raw</span>
           </button>
         </div>
-        <textarea id="rawText" rows="6" readonly class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-400 focus:outline-none resize-y select-text cursor-default text-xs" placeholder="Immutable raw acoustic transcription will appear here..."></textarea>
+        <textarea id="rawText" rows="6" readonly class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-slate-300 focus:outline-none resize-y select-text cursor-default" placeholder="Immutable raw acoustic transcription will stream here..."></textarea>
       </div>
     </section>
 
     <!-- STEP 2: MANUAL VERIFICATION WORKSPACE & AUDIO REPLAY -->
-    <section id="stage2Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+    <section id="stage2Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4 w-full">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
           <h2 class="font-bold text-sky-300 text-xs uppercase tracking-wider flex items-center gap-2">
@@ -210,8 +207,8 @@
           <p class="text-[11px] text-slate-400 mt-0.5">Listen and edit text. Click timestamps to seek audio.</p>
         </div>
 
-        <button onclick="reloadRawIntoEditor()" class="px-3 py-1.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1.5" title="Reset edited text back to Stage 1 raw">
-          ↺ Revert to Raw
+        <button onclick="reloadRawIntoEditor()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm" title="Reset edited text back to Stage 1 raw">
+          <span>↺</span> <span>Revert to Raw</span>
         </button>
       </div>
 
@@ -240,18 +237,15 @@
 
         <audio id="audioPlayer" controls class="w-full h-9 accent-sky-500"></audio>
 
-        <!-- Shortcuts Bar -->
+        <!-- Ergonomics & Shortcuts Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 font-mono bg-slate-900/60 p-2 rounded border border-slate-800/80">
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-slate-500 font-bold uppercase tracking-wider">Shortcuts:</span>
             <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-300">Ctrl + Space</kbd> Play/Pause</span>
             <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-300">Ctrl + &larr;</kbd> -3s</span>
             <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-300">Ctrl + &rarr;</kbd> +3s</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-300">Ctrl + K</kbd> Stamp Time</span>
           </div>
-          <button onclick="insertCurrentTimestampAtCursor()" class="px-2 py-0.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-[10px] flex items-center gap-1">
-            ⏱️ Insert Current Audio Time
-          </button>
+          <span class="text-[10px] text-slate-500">Audio automatically rewinds on unpause to maintain transcription context</span>
         </div>
       </div>
 
@@ -268,16 +262,16 @@
       <div>
         <div class="flex justify-between items-center mb-1">
           <label class="text-xs text-slate-300 font-semibold">Stage 2 Verified Qualitative Transcript (Editable):</label>
-          <button onclick="copyText('verifiedText')" class="px-2.5 py-1 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs">
-            📋 Copy Verified
+          <button onclick="copyText('verifiedText')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+            <span>📋</span> <span>Copy Verified</span>
           </button>
         </div>
-        <textarea id="verifiedText" rows="10" oninput="handleVerifiedInput()" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-100 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y text-xs" placeholder="Verified text will appear here..."></textarea>
+        <textarea id="verifiedText" rows="10" oninput="handleVerifiedInput()" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-slate-100 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Verified text will appear here..."></textarea>
       </div>
     </section>
 
     <!-- STEP 3: REFINED TRANSCRIPT (LLM TURN & FIDELITY REFINEMENT) -->
-    <section id="stage3Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+    <section id="stage3Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4 w-full">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
           <h2 class="font-bold text-sky-400 text-xs uppercase tracking-wider flex items-center gap-2">
@@ -311,19 +305,24 @@
       </div>
 
       <div class="flex justify-between items-center">
-        <button id="btnTransform" onclick="triggerTransform()" class="px-3 py-1.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1.5 shadow">
-          ✨ Run Step 3 Transformation
-        </button>
-        <button onclick="copyText('cleanedText')" class="px-2.5 py-1 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs">
-          📋 Copy Stage 3
+        <div class="flex items-center gap-2">
+          <button id="btnTransform" onclick="triggerTransform()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+            <span>✨</span> <span>Run Step 3 Transformation</span>
+          </button>
+          <button id="btnStopTransform" onclick="stopLLMStream()" disabled class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-30">
+            <span>⏹️</span> <span>Stop</span>
+          </button>
+        </div>
+        <button onclick="copyText('cleanedText')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+          <span>📋</span> <span>Copy Stage 3</span>
         </button>
       </div>
 
-      <textarea id="cleanedText" rows="8" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y text-xs" placeholder="Refined dialogue and speaker turns will stream here..."></textarea>
+      <textarea id="cleanedText" rows="8" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-slate-200 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Refined dialogue and speaker turns will stream here..."></textarea>
     </section>
 
     <!-- STEP 4: TRANSLATED TRANSCRIPT -->
-    <section id="stage4Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+    <section id="stage4Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4 w-full">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
           <h2 class="font-bold text-sky-400 text-xs uppercase tracking-wider flex items-center gap-2">
@@ -340,7 +339,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs">
         <div class="flex items-center gap-2">
           <span class="text-slate-400">Target Language:</span>
-          <select id="globalTargetLang" class="bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-xs text-sky-300 font-medium focus:outline-none">
+          <select id="globalTargetLang" class="h-9 bg-slate-900 border border-slate-700 rounded px-2.5 text-xs text-sky-300 font-medium focus:outline-none">
             <option value="English">English</option>
             <option value="Spanish">Spanish (Español)</option>
             <option value="French">French (Français)</option>
@@ -362,22 +361,25 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button onclick="triggerTranslation('stage2')" class="px-3 py-1.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1.5">
-            ➔ Translate from Step 2 (Verified)
+          <button id="btnTransStage2" onclick="triggerTranslation('stage2')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+            <span>➔</span> <span>Translate from Step 2 (Verified)</span>
           </button>
-          <button onclick="triggerTranslation('stage3')" class="px-3 py-1.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1.5">
-            ➔ Translate from Step 3 (Refined)
+          <button id="btnTransStage3" onclick="triggerTranslation('stage3')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+            <span>➔</span> <span>Translate from Step 3 (Refined)</span>
+          </button>
+          <button id="btnStopTranslate" onclick="stopLLMStream()" disabled class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-30">
+            <span>⏹️</span> <span>Stop</span>
           </button>
         </div>
       </div>
 
       <div class="flex justify-end">
-        <button onclick="copyText('translatedText')" class="px-2.5 py-1 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs">
-          📋 Copy Stage 4
+        <button onclick="copyText('translatedText')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
+          <span>📋</span> <span>Copy Stage 4</span>
         </button>
       </div>
 
-      <textarea id="translatedText" rows="8" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y text-xs" placeholder="Translation will stream here..."></textarea>
+      <textarea id="translatedText" rows="8" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-slate-200 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Translation will stream here..."></textarea>
     </section>
   </main>
 
@@ -421,9 +423,9 @@
       </div>
 
       <div class="grid grid-cols-3 gap-2 p-1 bg-slate-950 rounded-lg text-xs font-medium">
-        <button type="button" onclick="selectPreset('ollama')" id="tabOllama" class="py-1.5 rounded transition">Local Ollama</button>
-        <button type="button" onclick="selectPreset('lan')" id="tabLan" class="py-1.5 rounded transition">LAN Server (vLLM)</button>
-        <button type="button" onclick="selectPreset('cloud')" id="tabCloud" class="py-1.5 rounded transition">Cloud / Custom</button>
+        <button type="button" onclick="selectPreset('ollama')" id="tabOllama" class="h-9 rounded transition flex items-center justify-center">Local Ollama</button>
+        <button type="button" onclick="selectPreset('lan')" id="tabLan" class="h-9 rounded transition flex items-center justify-center">LAN Server (vLLM)</button>
+        <button type="button" onclick="selectPreset('cloud')" id="tabCloud" class="h-9 rounded transition flex items-center justify-center">Cloud / Custom</button>
       </div>
 
       <div class="space-y-3 text-xs">
@@ -440,7 +442,7 @@
         <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-slate-400 font-semibold">Active Model Name:</span>
-            <button type="button" onclick="testConnectionAndFetchModels()" id="btnTestConn" class="px-2.5 py-1 bg-sky-900/80 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded text-[11px] transition flex items-center gap-1 font-mono">
+            <button type="button" onclick="testConnectionAndFetchModels()" id="btnTestConn" class="h-8 px-2.5 bg-sky-900/80 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded text-[11px] transition flex items-center gap-1 font-mono">
               🔍 Test & Pull Models
             </button>
           </div>
@@ -459,8 +461,8 @@
       </div>
 
       <div class="flex justify-between items-center pt-2 border-t border-slate-800">
-        <button onclick="toggleConfigModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition">Cancel</button>
-        <button onclick="saveAndApplyConfig()" class="px-4 py-1.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1">
+        <button onclick="toggleConfigModal()" class="h-9 px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition">Cancel</button>
+        <button onclick="saveAndApplyConfig()" class="h-9 px-4 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1 shadow-sm">
           💾 Save & Apply
         </button>
       </div>
@@ -470,22 +472,29 @@
   <script type="module">
     import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
 
-    // Application state
+    // Core application state
     let transcriber = null;
     let currentLoadedModel = null;
     let selectedAudioBuffer = null;
     let rawAudioFile = null;
     let selectedAudioDuration = 0;
+    let isCancelled = false;
     let audioWasPaused = true;
     let projectDirHandle = null;
+    let hardwareAdapterInfo = null;
+    let activeLLMController = null; // AbortController for stopping LLM generation
+
+    // Microphone recording state
+    let mediaRecorder = null;
+    let audioRecordChunks = [];
+    let isRecordingMic = false;
 
     // Persistent LLM configuration
     let currentConfig = {
       preset_type: "ollama",
       llm_url: "http://localhost:11434/v1",
       llm_model: "llama3.1:latest",
-      llm_key: "EMPTY",
-      font_size_px: 13
+      llm_key: "EMPTY"
     };
 
     // ACTIVE SESSION OBJECT (Serialized to .session.json)
@@ -524,10 +533,42 @@
       setupAudioPlayerBacktrack();
       setupKeyboardShortcuts();
       generateDefaultSessionId();
-      applyFontSize(currentConfig.font_size_px || 13);
     });
 
-    // ================= 1. PROJECT DIRECTORY & PERSISTENCE =================
+    // ================= 1. WEBGPU HARDWARE BUTTON =================
+
+    async function checkHardwareStatus() {
+      const hwIcon = document.getElementById("hwIcon");
+      const hwLabel = document.getElementById("hwLabel");
+      const btn = document.getElementById("btnHardwareStatus");
+
+      if ("gpu" in navigator) {
+        try {
+          const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+          if (adapter) {
+            hardwareAdapterInfo = adapter.info || { architecture: "Dedicated/Integrated GPU" };
+            hwIcon.textContent = "⚡";
+            hwLabel.textContent = "GPU";
+            btn.title = "Hardware: WebGPU Hardware Acceleration Active";
+            return;
+          }
+        } catch (e) {}
+      }
+      hwIcon.textContent = "💻";
+      hwLabel.textContent = "CPU";
+      btn.title = "Hardware: Running on CPU via WebAssembly";
+    }
+
+    window.showHardwareInfo = function() {
+      const isGPU = document.getElementById("hwLabel").textContent === "GPU";
+      if (isGPU) {
+        alert("⚡ Hardware Acceleration: WebGPU Active\n\nYour graphics hardware is directly executing model tensor calculations inside the browser sandbox.");
+      } else {
+        alert("💻 Hardware Status: CPU (WebAssembly)\n\nWebGPU is either disabled or unavailable in this browser. Calculations are executing on the CPU.");
+      }
+    };
+
+    // ================= 2. PROJECT FOLDER & PERSISTENCE =================
 
     window.selectProjectFolder = async function() {
       if (!('showDirectoryPicker' in window)) {
@@ -537,7 +578,7 @@
 
       try {
         projectDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
-        document.getElementById("projectFolderLabel").textContent = projectDirHandle.name;
+        document.getElementById("projectFolderLabel").textContent = `📁 ${projectDirHandle.name}`;
         document.getElementById("priorFolderLabel").textContent = projectDirHandle.name;
         await scanProjectFolder();
       } catch (err) {
@@ -564,7 +605,7 @@
                 participant_id: data.participant_id || "Unknown",
                 last_modified: new Date(file.lastModified).toLocaleString(),
                 completed_stages: data.completed_stages || [],
-                has_audio: bool(data.provenance?.saved_filename),
+                has_audio: Boolean(data.provenance?.saved_filename),
                 data: data
               });
             } catch (e) {}
@@ -586,7 +627,7 @@
                 ${s.has_audio ? '<span class="px-1.5 py-0.2 bg-sky-950 text-[9px] rounded text-sky-400 border border-sky-800">Audio Linked</span>' : ''}
               </div>
             </div>
-            <button onclick="recallSessionFromMemory(${idx})" class="px-3 py-1.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs">
+            <button onclick="recallSessionFromMemory(${idx})" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
               Recall
             </button>
           </div>
@@ -607,8 +648,6 @@
     };
 
     window.saveProjectSession = async function() {
-      // Package active state
-      activeSession.participant_id = document.getElementById("partId").value.trim() || "Participant_01";
       activeSession.last_modified = new Date().toISOString();
       activeSession.config.caqdas_syntax = document.getElementById("caqdasFormat").value;
       activeSession.config.target_lang = document.getElementById("globalTargetLang").value;
@@ -627,16 +666,13 @@
       const jsonStr = JSON.stringify(activeSession, null, 2);
       const filename = `${activeSession.session_id}.session.json`;
 
-      // 1. Direct Folder Save via File System Access API
       if (projectDirHandle) {
         try {
-          // Write .session.json
           const fileHandle = await projectDirHandle.getFileHandle(filename, { create: true });
           const writable = await fileHandle.createWritable();
           await writable.write(jsonStr);
           await writable.close();
 
-          // Save copy of audio file into project folder if present
           if (rawAudioFile) {
             try {
               const audioHandle = await projectDirHandle.getFileHandle(rawAudioFile.name, { create: true });
@@ -644,7 +680,7 @@
               await audioWritable.write(rawAudioFile);
               await audioWritable.close();
             } catch (e) {
-              console.warn("Could not copy audio into folder:", e);
+              console.warn("Audio copy skipped:", e);
             }
           }
 
@@ -656,7 +692,6 @@
         }
       }
 
-      // 2. Fallback: Browser File Download
       const blob = new Blob([jsonStr], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -686,7 +721,6 @@
     async function restoreSessionData(data) {
       Object.assign(activeSession, data);
 
-      document.getElementById("partId").value = data.participant_id || "Participant_01";
       document.getElementById("metaSessionId").textContent = data.session_id || "Loaded";
       document.getElementById("caqdasFormat").value = data.config?.caqdas_syntax || "nvivo_continuous";
       document.getElementById("globalTargetLang").value = data.config?.target_lang || "English";
@@ -702,17 +736,16 @@
       document.getElementById("cleanedText").value = data.content?.stage3_cleaned || "";
       document.getElementById("translatedText").value = data.content?.stage4_translated || "";
 
-      // Try loading matching audio from connected project folder
       if (projectDirHandle && p.saved_filename) {
         try {
           const audioHandle = await projectDirHandle.getFileHandle(p.saved_filename);
           const audioFile = await audioHandle.getFile();
           await loadAudioFileBuffer(audioFile);
         } catch (e) {
-          document.getElementById("playerAudioLabel").textContent = `${p.saved_filename} (Audio not found in current folder - re-select above)`;
+          document.getElementById("playerAudioLabel").textContent = `${p.saved_filename} (Select file above to play)`;
         }
       } else {
-        document.getElementById("playerAudioLabel").textContent = p.saved_filename ? `${p.saved_filename} (Select audio file to play)` : "No audio linked";
+        document.getElementById("playerAudioLabel").textContent = p.saved_filename ? `${p.saved_filename} (Select file above to play)` : "No audio linked";
       }
 
       computeTextDiff();
@@ -720,16 +753,11 @@
     }
 
     function generateDefaultSessionId() {
-      const part = document.getElementById("partId").value.trim() || "Participant_01";
       const ts = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
-      const name = `${part}_${ts}`;
+      const name = `Session_${ts}`;
       activeSession.session_id = name;
       document.getElementById("metaSessionId").textContent = name;
     }
-
-    window.updateSessionNameFromParticipant = function() {
-      generateDefaultSessionId();
-    };
 
     window.openPriorModal = function() {
       scanProjectFolder();
@@ -742,32 +770,56 @@
       m.classList.toggle("flex");
     };
 
-    function bool(v) { return Boolean(v); }
-
-    // ================= 2. WEBGPU DETECTION =================
-
-    async function checkHardwareStatus() {
-      const badge = document.getElementById("backendBadge");
-      if ("gpu" in navigator) {
-        try {
-          const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
-          if (adapter) {
-            badge.textContent = "⚡ WebGPU Active";
-            badge.className = "text-xs px-2.5 py-1 rounded bg-emerald-950 text-emerald-300 font-mono border border-emerald-800";
-            return;
-          }
-        } catch (e) {}
-      }
-      badge.textContent = "⚠️ CPU Mode (WebAssembly)";
-      badge.className = "text-xs px-2.5 py-1 rounded bg-amber-950 text-amber-300 font-mono border border-amber-800";
-    }
-
-    // ================= 3. AUDIO INGESTION & DECODING =================
+    // ================= 3. AUDIO INGESTION & MIC RECORDING =================
 
     window.handleFileUpload = async function(event) {
       const file = event.target.files[0];
       if (!file) return;
       await loadAudioFileBuffer(file);
+    };
+
+    window.toggleMicRecord = async function() {
+      const btn = document.getElementById("btnRecordMic");
+      const icon = document.getElementById("micIcon");
+      const label = document.getElementById("micLabel");
+
+      if (!isRecordingMic) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioRecordChunks = [];
+
+          mediaRecorder.ondataavailable = e => {
+            if (e.data.size > 0) audioRecordChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = async () => {
+            const audioBlob = new Blob(audioRecordChunks, { type: "audio/webm" });
+            const ts = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "_");
+            const recordedFile = new File([audioBlob], `Mic_${ts}.webm`, { type: "audio/webm" });
+            await loadAudioFileBuffer(recordedFile);
+            stream.getTracks().forEach(track => track.stop());
+          };
+
+          mediaRecorder.start();
+          isRecordingMic = true;
+          icon.textContent = "⏹️";
+          label.textContent = "Stop Recording";
+          btn.classList.add("bg-red-950", "border-red-700", "text-red-300");
+          btn.classList.remove("bg-sky-900", "border-sky-700", "text-sky-200");
+        } catch (err) {
+          alert("Microphone Access Error: " + err.message);
+        }
+      } else {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+        isRecordingMic = false;
+        icon.textContent = "🎙️";
+        label.textContent = "Record Mic";
+        btn.classList.remove("bg-red-950", "border-red-700", "text-red-300");
+        btn.classList.add("bg-sky-900", "border-sky-700", "text-sky-200");
+      }
     };
 
     async function loadAudioFileBuffer(file) {
@@ -789,7 +841,6 @@
       try {
         const arrayBuffer = await file.arrayBuffer();
 
-        // Calculate cryptographic SHA-256 hash
         const hashBuf = await crypto.subtle.digest("SHA-256", arrayBuffer);
         const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
         activeSession.provenance.sha256 = hashHex;
@@ -815,7 +866,7 @@
         }
 
         selectedAudioBuffer = monoData;
-        progressStatus.textContent = `Audio decoded (${decoded.duration.toFixed(1)}s, 16kHz mono). Ready to transcribe.`;
+        progressStatus.textContent = `Audio ready (${decoded.duration.toFixed(1)}s, 16kHz mono).`;
         document.getElementById("progressBar").style.width = "100%";
         document.getElementById("progressPercent").textContent = "Ready";
       } catch (err) {
@@ -824,14 +875,20 @@
       }
     }
 
-    // ================= 4. WEBGPU WHISPER ENGINE =================
+    // ================= 4. PROGRESSIVE STREAMING CHUNKER =================
+
+    window.cancelTranscription = function() {
+      isCancelled = true;
+      document.getElementById("progressStatus").textContent = "Transcription stopped.";
+    };
 
     window.startWhisperTranscription = async function() {
-      if (!selectedAudioBuffer) return alert("Please select an audio file first.");
+      if (!selectedAudioBuffer) return alert("Please select an audio file or record from microphone first.");
 
       const modelId = document.getElementById("modelSelect").value;
       const syntax = document.getElementById("caqdasFormat").value;
       const btn = document.getElementById("btnTranscribe");
+      const btnCancel = document.getElementById("btnCancel");
       const rawBox = document.getElementById("rawText");
       const verBox = document.getElementById("verifiedText");
       const progressContainer = document.getElementById("progressContainer");
@@ -839,10 +896,13 @@
       const progressBar = document.getElementById("progressBar");
       const progressPercent = document.getElementById("progressPercent");
       const metaSpeed = document.getElementById("metaSpeed");
+      const ticker = document.getElementById("tickerBadge");
 
+      isCancelled = false;
       btn.disabled = true;
-      btn.textContent = "⏳ Transcribing via WebGPU...";
+      btnCancel.disabled = false;
       progressContainer.classList.remove("hidden");
+      ticker.classList.remove("hidden");
       rawBox.value = "";
       verBox.value = "";
 
@@ -870,16 +930,93 @@
           currentLoadedModel = modelId;
         }
 
-        progressStatus.textContent = "Transcribing audio frames via WebGPU...";
-        progressBar.style.width = "100%";
-        progressPercent.textContent = "Working";
+        const sampleRate = 16000;
+        const chunkDurationSec = 30;
+        const chunkSamples = chunkDurationSec * sampleRate;
+        const totalSamples = selectedAudioBuffer.length;
+        const totalChunks = Math.ceil(totalSamples / chunkSamples);
 
-        const output = await transcriber(selectedAudioBuffer, {
-          chunk_length_s: 30,
-          stride_length_s: 5,
-          return_timestamps: true,
-          task: "transcribe"
-        });
+        let accumulatedText = "";
+        let next30SecCheckpoint = 0.0;
+
+        for (let c = 0; c < totalChunks; c++) {
+          if (isCancelled) break;
+
+          const startSample = c * chunkSamples;
+          const endSample = Math.min(startSample + chunkSamples, totalSamples);
+          const chunkAudio = selectedAudioBuffer.subarray(startSample, endSample);
+
+          let paddedChunk = chunkAudio;
+          if (chunkAudio.length < chunkSamples) {
+            paddedChunk = new Float32Array(chunkSamples);
+            paddedChunk.set(chunkAudio);
+          }
+
+          let sum = 0;
+          for (let i = 0; i < chunkAudio.length; i++) sum += chunkAudio[i] * chunkAudio[i];
+          const rms = Math.sqrt(sum / chunkAudio.length);
+          if (rms < 0.002) {
+            continue;
+          }
+
+          const chunkStartTime = c * chunkDurationSec;
+          const timeTag = secondsToTimestamp(chunkStartTime);
+
+          const pct = Math.round(((c + 1) / totalChunks) * 100);
+          progressBar.style.width = `${pct}%`;
+          progressPercent.textContent = `${pct}%`;
+          progressStatus.textContent = `Transcribing chunk ${c + 1} of ${totalChunks} [${timeTag}]...`;
+          ticker.textContent = `⏱️ [${timeTag}]`;
+
+          const result = await transcriber(paddedChunk, {
+            task: "transcribe",
+            return_timestamps: true
+          });
+
+          if (result.chunks && result.chunks.length > 0) {
+            for (const seg of result.chunks) {
+              let segText = seg.text.trim().replace(/([!?.])\1{2,}/g, '$1');
+              if (!segText) continue;
+
+              const segStart = chunkStartTime + (seg.timestamp[0] || 0);
+              const segTimeTag = secondsToTimestamp(Math.floor(segStart));
+              let marker = "";
+
+              if (syntax === "nvivo_continuous") {
+                marker = `\n[${segTimeTag}] `;
+              } else if (syntax === "maxqda_continuous") {
+                marker = `\n#${segTimeTag}# `;
+              } else if (syntax === "nvivo_30") {
+                if (segStart >= next30SecCheckpoint || next30SecCheckpoint === 0.0) {
+                  marker = `\n[${segTimeTag}] `;
+                  next30SecCheckpoint = (Math.floor(segStart / 30) + 1) * 30.0;
+                }
+              } else if (syntax === "maxqda_30") {
+                if (segStart >= next30SecCheckpoint || next30SecCheckpoint === 0.0) {
+                  marker = `\n#${segTimeTag}# `;
+                  next30SecCheckpoint = (Math.floor(segStart / 30) + 1) * 30.0;
+                }
+              }
+
+              accumulatedText += (marker ? marker : " ") + segText;
+              rawBox.value = accumulatedText.trim();
+              verBox.value = accumulatedText.trim();
+              rawBox.scrollTop = rawBox.scrollHeight;
+              verBox.scrollTop = verBox.scrollHeight;
+            }
+          } else {
+            let rawChunk = (result.text || "").trim().replace(/([!?.])\1{2,}/g, '$1');
+            if (rawChunk) {
+              const marker = syntax.includes("maxqda") ? `\n#${timeTag}# ` : `\n[${timeTag}] `;
+              accumulatedText += marker + rawChunk;
+              rawBox.value = accumulatedText.trim();
+              verBox.value = accumulatedText.trim();
+            }
+          }
+
+          computeTextDiff();
+          refreshInteractiveTimestampChips(accumulatedText.trim());
+        }
 
         const totalElapsed = ((performance.now() - startWallTime) / 1000).toFixed(1);
         const speedFactor = (selectedAudioDuration / totalElapsed).toFixed(1);
@@ -888,55 +1025,15 @@
         activeSession.provenance.speed_factor = `${speedFactor}x Real-Time`;
 
         metaSpeed.textContent = `${speedFactor}x Real-Time (${totalElapsed}s)`;
-        progressStatus.textContent = `Transcription complete! (${speedFactor}x Real-Time)`;
-
-        let accumulatedText = "";
-        let nextCheckpoint = 0.0;
-
-        if (output.chunks && output.chunks.length > 0) {
-          for (const chunk of output.chunks) {
-            let chunkText = chunk.text.trim().replace(/!{2,}/g, "").replace(/\.{3,}/g, ".");
-            if (!chunkText) continue;
-
-            const startSec = Math.floor(chunk.timestamp[0] || 0);
-            const timeTag = secondsToTimestamp(startSec);
-            let marker = "";
-
-            if (syntax === "nvivo_continuous") {
-              marker = `\n[${timeTag}] `;
-            } else if (syntax === "maxqda_continuous") {
-              marker = `\n#${timeTag}# `;
-            } else if (syntax === "nvivo_30") {
-              if (startSec >= nextCheckpoint || nextCheckpoint === 0.0) {
-                marker = `\n[${timeTag}] `;
-                nextCheckpoint = (Math.floor(startSec / 30) + 1) * 30.0;
-              }
-            } else if (syntax === "maxqda_30") {
-              if (startSec >= nextCheckpoint || nextCheckpoint === 0.0) {
-                marker = `\n#${timeTag}# `;
-                nextCheckpoint = (Math.floor(startSec / 30) + 1) * 30.0;
-              }
-            }
-
-            accumulatedText += (marker ? marker : " ") + chunkText;
-          }
-        } else {
-          accumulatedText = (output.text || "No speech detected.").replace(/!{2,}/g, "");
-        }
-
-        const finalText = accumulatedText.trim();
-        rawBox.value = finalText;
-        verBox.value = finalText;
-
-        computeTextDiff();
-        refreshInteractiveTimestampChips(finalText);
+        progressStatus.textContent = `Complete! (${speedFactor}x Real-Time)`;
 
       } catch (err) {
         alert("Transcription Error: " + err.message);
         console.error(err);
       } finally {
         btn.disabled = false;
-        btn.textContent = "▶ Transcribe Audio";
+        btnCancel.disabled = true;
+        ticker.classList.add("hidden");
       }
     };
 
@@ -989,31 +1086,9 @@
         } else if (e.ctrlKey && e.code === "ArrowRight") {
           e.preventDefault();
           player.currentTime = Math.min(player.duration || 999999, player.currentTime + 3);
-        } else if (e.ctrlKey && e.code === "KeyK") {
-          e.preventDefault();
-          insertCurrentTimestampAtCursor();
         }
       });
     }
-
-    window.insertCurrentTimestampAtCursor = function() {
-      const player = document.getElementById("audioPlayer");
-      const textarea = document.getElementById("verifiedText");
-      const fmt = document.getElementById("caqdasFormat").value;
-      const ts = secondsToTimestamp(player.currentTime || 0);
-
-      let stamp = ` [${ts}] `;
-      if (fmt.includes("maxqda")) stamp = ` #${ts}# `;
-
-      const start = textarea.selectionStart;
-      const end = textarea.selectionEnd;
-      const text = textarea.value;
-
-      textarea.value = text.substring(0, start) + stamp + text.substring(end);
-      textarea.selectionStart = textarea.selectionEnd = start + stamp.length;
-      textarea.focus();
-      handleVerifiedInput();
-    };
 
     function secondsToTimestamp(sec) {
       const s = Math.floor(sec);
@@ -1092,7 +1167,33 @@
       handleVerifiedInput();
     };
 
-    // ================= 7. DIRECT LLM STREAMING ENGINE =================
+// ================= 7. DIRECT LLM STREAMING ENGINE (WITH CHUNKING & INTERRUPT) =================
+
+    // Splits long transcripts by paragraph/timestamps into safe ~1000-word chunks
+    function chunkTranscriptText(text, maxWords = 1000) {
+      const paragraphs = text.split("\n");
+      const chunks = [];
+      let currentChunk = [];
+      let currentWordCount = 0;
+
+      for (const p of paragraphs) {
+        const words = p.split(/\s+/).filter(Boolean).length;
+        if (currentWordCount + words > maxWords && currentChunk.length > 0) {
+          chunks.push(currentChunk.join("\n"));
+          currentChunk = [p];
+          currentWordCount = words;
+        } else {
+          currentChunk.push(p);
+          currentWordCount += words;
+        }
+      }
+
+      if (currentChunk.length > 0) {
+        chunks.push(currentChunk.join("\n"));
+      }
+
+      return chunks.length > 0 ? chunks : [text];
+    }
 
     function buildTransformSystemPrompt() {
       const g = document.getElementById("chkGrammar").checked;
@@ -1133,11 +1234,36 @@
       streamLLMDirect("translate", srcText, "translatedText", "stage4TPS", sysPrompt);
     };
 
+    // User Stop/Interrupt Function
+    window.stopLLMStream = function() {
+      if (activeLLMController) {
+        activeLLMController.abort();
+        activeLLMController = null;
+      }
+    };
+
     async function streamLLMDirect(action, text, targetElementId, speedLabelId, systemPrompt) {
       const targetBox = document.getElementById(targetElementId);
       const speedLabel = document.getElementById(speedLabelId);
+      
+      const btnTransform = document.getElementById("btnTransform");
+      const btnStopTransform = document.getElementById("btnStopTransform");
+      const btnTransStage2 = document.getElementById("btnTransStage2");
+      const btnTransStage3 = document.getElementById("btnTransStage3");
+      const btnStopTranslate = document.getElementById("btnStopTranslate");
+
       targetBox.value = "";
-      speedLabel.textContent = "Connecting to LLM...";
+      speedLabel.textContent = "Chunking text & connecting to LLM...";
+
+      // Toggle relevant buttons
+      if (action === "transform") {
+        btnTransform.disabled = true;
+        btnStopTransform.disabled = false;
+      } else {
+        btnTransStage2.disabled = true;
+        btnTransStage3.disabled = true;
+        btnStopTranslate.disabled = false;
+      }
 
       let cleanUrl = currentConfig.llm_url.trim().replace(/\/+$/, "");
       if (!cleanUrl.endsWith("/v1")) cleanUrl += "/v1";
@@ -1147,73 +1273,101 @@
         headers["Authorization"] = `Bearer ${currentConfig.llm_key.trim()}`;
       }
 
-      const payload = {
-        model: currentConfig.llm_model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: text }
-        ],
-        temperature: 0.1,
-        stream: true
-      };
-
+      // Split text into safe chunks of ~1000 words
+      const chunks = chunkTranscriptText(text, 1000);
       const startWallTime = performance.now();
       let totalTokens = 0;
       activeSession.provenance.llm_model = currentConfig.llm_model;
 
+      activeLLMController = new AbortController();
+
       try {
-        const response = await fetch(`${cleanUrl}/chat/completions`, {
-          method: "POST",
-          headers: headers,
-          body: JSON.stringify(payload)
-        });
+        for (let i = 0; i < chunks.length; i++) {
+          if (activeLLMController?.signal.aborted) break;
 
-        if (!response.ok) {
-          throw new Error(`Endpoint returned HTTP ${response.status}: ${await response.text()}`);
-        }
+          speedLabel.textContent = `Processing chunk ${i + 1} of ${chunks.length}...`;
 
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let buffer = "";
+          const payload = {
+            model: currentConfig.llm_model,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: chunks[i] }
+            ],
+            temperature: 0.1,
+            stream: true
+          };
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
+          const response = await fetch(`${cleanUrl}/chat/completions`, {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify(payload),
+            signal: activeLLMController.signal
+          });
 
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop();
+          if (!response.ok) {
+            throw new Error(`Endpoint returned HTTP ${response.status}: ${await response.text()}`);
+          }
 
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith("data:")) continue;
-            const dataStr = trimmed.replace(/^data:\s*/, "");
-            if (dataStr === "[DONE]") break;
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
 
-            try {
-              const parsed = JSON.parse(dataStr);
-              const token = parsed.choices?.[0]?.delta?.content || "";
-              if (token) {
-                targetBox.value += token;
-                totalTokens++;
-                targetBox.scrollTop = targetBox.scrollHeight;
-              }
-            } catch (e) {}
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop();
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const dataStr = trimmed.replace(/^data:\s*/, "");
+              if (dataStr === "[DONE]") break;
+
+              try {
+                const parsed = JSON.parse(dataStr);
+                const token = parsed.choices?.[0]?.delta?.content || "";
+                if (token) {
+                  targetBox.value += token;
+                  totalTokens++;
+                  targetBox.scrollTop = targetBox.scrollHeight;
+                }
+              } catch (e) {}
+            }
+          }
+
+          // Add a spacing between chunks if more chunks remain
+          if (i < chunks.length - 1 && !activeLLMController?.signal.aborted) {
+            targetBox.value += "\n\n";
+            targetBox.scrollTop = targetBox.scrollHeight;
           }
         }
 
         const elapsed = ((performance.now() - startWallTime) / 1000).toFixed(1);
         const tps = (totalTokens / elapsed).toFixed(1);
-        speedLabel.textContent = `Speed: ${tps} TPS (${totalTokens} tokens in ${elapsed}s)`;
+        speedLabel.textContent = `Completed ${chunks.length} chunks • ${tps} TPS (${totalTokens} tokens in ${elapsed}s)`;
 
       } catch (err) {
-        alert(`LLM Connection Error: ${err.message}\n\nMake sure Ollama is running and listening on localhost:11434.`);
-        speedLabel.textContent = "Inference failed.";
-        console.error(err);
+        if (err.name === 'AbortError') {
+          speedLabel.textContent = `Stopped by user (${totalTokens} tokens generated).`;
+        } else {
+          alert(`LLM Connection Error: ${err.message}\n\nMake sure Ollama is running and listening on localhost:11434.`);
+          speedLabel.textContent = "Inference failed.";
+          console.error(err);
+        }
+      } finally {
+        btnTransform.disabled = false;
+        btnStopTransform.disabled = true;
+        btnTransStage2.disabled = false;
+        btnTransStage3.disabled = false;
+        btnStopTranslate.disabled = true;
+        activeLLMController = null;
       }
     }
 
-    // ================= 8. PERSISTENT LLM CONFIG & PROBING =================
+    // ================= 8. PERSISTENT LLM CONFIG =================
 
     function loadSavedConfig() {
       try {
@@ -1235,7 +1389,6 @@
       const typeLabel = currentConfig.preset_type === "ollama" ? "Ollama" 
                       : currentConfig.preset_type === "lan" ? "LAN vLLM" : "Cloud";
       const summary = `${typeLabel}: ${currentConfig.llm_model}`;
-      document.getElementById("headerLlmLabel").textContent = summary;
       document.getElementById("stage3ActiveLlmLabel").textContent = `${summary} @ ${currentConfig.llm_url}`;
       document.getElementById("stage4ActiveLlmLabel").textContent = `${summary} @ ${currentConfig.llm_url}`;
     }
@@ -1261,10 +1414,10 @@
       const tabCloud = document.getElementById("tabCloud");
 
       [tabOllama, tabLan, tabCloud].forEach(t => {
-        t.className = "py-1.5 rounded transition text-slate-400 border border-transparent";
+        t.className = "h-9 rounded transition text-slate-400 border border-transparent flex items-center justify-center";
       });
 
-      const activeClasses = "py-1.5 rounded transition bg-sky-900 text-sky-200 font-bold border border-sky-700";
+      const activeClasses = "h-9 rounded transition bg-sky-900 text-sky-200 font-bold border border-sky-700 flex items-center justify-center";
 
       if (type === "ollama") {
         tabOllama.className = activeClasses;
@@ -1354,24 +1507,7 @@
       toggleConfigModal();
     };
 
-    // ================= 9. FONT SIZE & UI CONTROLS =================
-
-    window.changeFontSize = function(delta) {
-      let current = currentConfig.font_size_px || 13;
-      current = Math.min(24, Math.max(10, current + delta));
-      applyFontSize(current);
-      currentConfig.font_size_px = current;
-      saveConfigToStorage();
-    };
-
-    function applyFontSize(sizePx) {
-      document.getElementById("fontSizeDisplay").textContent = `${sizePx}px`;
-      document.querySelectorAll(".transcript-box").forEach(b => {
-        b.style.fontSize = `${sizePx}px`;
-      });
-    }
-
-    // ================= 10. CAQDAS AUDIT EXPORT =================
+    // ================= 9. CAQDAS AUDIT EXPORT =================
 
     window.exportAuditSession = function() {
       const raw = document.getElementById("rawText").value.trim();
@@ -1387,7 +1523,6 @@
       doc += "===============================================================================\n";
       doc += `Generated:            ${timestampISO}\n`;
       doc += `Session ID:           ${activeSession.session_id}\n`;
-      doc += `Participant ID:       ${document.getElementById("partId").value}\n`;
       doc += `Archived Audio File:  ${rawAudioFile ? rawAudioFile.name : (activeSession.provenance.saved_filename || "Unknown")}\n`;
       doc += `Cryptographic SHA256: ${activeSession.provenance.sha256}\n`;
       doc += `Audio File Size:      ${activeSession.provenance.filesize_mb} MB\n`;
