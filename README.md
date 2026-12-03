@@ -14,8 +14,11 @@ Use with EDGE AND CHROME BROWSERS ONLY
 
 # Quick Start
 1. Open Chrome or Edge and navigate to page (https://maresccsvp.github.io/Transcription-Studio/) or locally save copy. Chrome works best (highest transcription speeds)
-2 On first start assign a project folder. Whenever you transcribe a file a copy of the audio/video file will be sent there along with anything done in the studio; this allows you to go back later and continue working on files
+   
+2. On first start assign a project folder. Whenever you transcribe a file a copy of the audio/video file will be sent there along with anything done in the studio; this allows you to go back later and continue working on files
+
 3. To transcribe. Select a whisper model (the first time it will download the weights but should retain them for some time afterwards (depending on cache/privacy settings of browser) and select the timestamp format you want (or don't) in the output. Then either record audio or open an existing audio/video file (eg .wav, .mp3, .mp4 etc) and it will begin automatically with transcription job
+
 4. After any manual cleanup you can have a local or cloud based LLM do further cleanup and/or translation. To do this set up the LLM in LLM config. Ollama models should be autodetected if you are running Ollama in your system tray, or you can specify any other endpoint you wish.
 
 
