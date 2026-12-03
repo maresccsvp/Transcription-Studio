@@ -12,6 +12,14 @@ Use with EDGE AND CHROME BROWSERS ONLY
 
 **Contact us:** ccsvpbelleville@siue.edu | **Website:** [www.siue.edu/ccsvp](https://www.siue.edu/ccsvp)
 
+# Quick Start
+1. Open Chrome or Edge and navigate to page (https://maresccsvp.github.io/Transcription-Studio/) or locally save copy. Chrome works best (highest transcription speeds)
+2 On first start assign a project folder. Whenever you transcribe a file a copy of the audio/video file will be sent there along with anything done in the studio; this allows you to go back later and continue working on files
+3. To transcribe. Select a whisper model (the first time it will download the weights but should retain them for some time afterwards (depending on cache/privacy settings of browser) and select the timestamp format you want (or don't) in the output. Then either record audio or open an existing audio/video file (eg .wav, .mp3, .mp4 etc) and it will begin automatically with transcription job
+4. After any manual cleanup you can have a local or cloud based LLM do further cleanup and/or translation. To do this set up the LLM in LLM config. Ollama models should be autodetected if you are running Ollama in your system tray, or you can specify any other endpoint you wish.
+
+
+
 ---
 
 ## Why This Tool Was Built
@@ -42,9 +50,7 @@ Qualitative researchers frequently face an impossible choice when transcribing a
 
 👉 **https://maresccsvp.github.io/Transcription-Studio/**
 
-Alternatively, to run entirely offline locally, serve the `index.html` file using any basic static server or Python's built-in command:
-
-    python -m http.server 8000
+Alternatively, to run entirely offline locally, save the page in a local directory and open with Chrome or Edge from location 
 
 ---
 
@@ -86,7 +92,7 @@ The easiest configuration is pulling local models running via [Ollama](https://o
 ---
 
 ### STAGE 3: LLM Refinement (Optional)
-Step 3 refines the text to your preferences. LLMs excel at attributing speaker turns (Person A, B, C, etc.), removing filler words ("uh", "eh", etc.), and generally cleaning up conversational flow. 
+Step 3 refines the text to your preferences. LLMs excel at attributing speaker turns (Person A, B, C, etc.), removing filler words ("uh", "eh", etc.), and generally cleaning up conversational flow and common whisper hallucinations. 
 
 This step provides several presets, but you can also add custom instructions that are injected directly into the LLM prompt. 
 
