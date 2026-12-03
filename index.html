@@ -382,6 +382,17 @@
       </div>
 
       <div class="space-y-2 text-xs">
+        <!-- Re-authorization Banner (Shows when folder handle is remembered from prior session) -->
+        <div id="reconnectBanner" class="hidden p-2.5 bg-sky-950/70 border border-sky-600 rounded-lg flex items-center justify-between gap-2">
+          <div class="text-[11px] text-sky-200 truncate">
+            <span>Remembered Folder: </span>
+            <strong id="savedFolderName" class="text-white font-mono"></strong>
+          </div>
+          <button onclick="authorizeSavedDirectory()" class="btn-studio bg-sky-700 hover:bg-sky-600 text-white border-sky-500 h-7 text-[11px] font-bold">
+            ⚡ Re-Authorize Access
+          </button>
+        </div>
+
         <label class="block text-slate-400 font-semibold">Active Connected Directory (Browser File System Access):</label>
         <div class="flex gap-2">
           <input type="text" id="storagePathInput" readonly class="h-9 flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 text-sky-200 font-mono text-xs focus:outline-none" placeholder="No directory connected">
@@ -518,6 +529,7 @@
     let isRecording = false;
 
     // IndexedDB constants for local audio blob persistence
+    // IndexedDB constants for local audio blob persistence
     const DB_NAME = "CCSVP_Audio_Vault";
     const STORE_NAME = "session_audio";
 
@@ -530,6 +542,46 @@
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
+    }
+
+    // Dedicated IndexedDB vault to retain Directory Handles across reloads
+    const DIR_DB_NAME = "CCSVP_DirectoryVault";
+    const DIR_STORE_NAME = "dir_handles";
+    let cachedPendingDirHandle = null;
+
+    function openDirDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DIR_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          req.result.createObjectStore(DIR_STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveDirectoryHandleToVault(handle) {
+      try {
+        const db = await openDirDB();
+        const tx = db.transaction(DIR_STORE_NAME, "readwrite");
+        tx.objectStore(DIR_STORE_NAME).put(handle, "persisted_handle");
+      } catch (e) {
+        console.warn("Could not save directory handle:", e);
+      }
+    }
+
+    async function getSavedDirectoryHandleFromVault() {
+      try {
+        const db = await openDirDB();
+        const tx = db.transaction(DIR_STORE_NAME, "readonly");
+        const req = tx.objectStore(DIR_STORE_NAME).get("persisted_handle");
+        return new Promise((resolve) => {
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
     }
 
     async function persistAudioToVault(sessionId, blob, filename) {
@@ -604,6 +656,7 @@
       loadSavedConfig();
       generateDefaultSessionName();
       await checkHardwareSupport();
+      await checkPersistedDirectory();
       setupAudioPlayerBacktrack();
       setupKeyboardShortcuts();
       setStatus("Qualitative studio ready.");
@@ -638,7 +691,70 @@
 
     // ================= 2. PROJECT FOLDER & MODALS =================
 
+    // ================= 2. PROJECT FOLDER & MODALS =================
+
+    async function checkPersistedDirectory() {
+      const handle = await getSavedDirectoryHandleFromVault();
+      if (!handle) return;
+
+      let perm = "prompt";
+      try {
+        perm = await handle.queryPermission({ mode: "readwrite" });
+      } catch (e) {}
+
+      if (perm === "granted") {
+        projectDirHandle = handle;
+        applyConnectedDirectoryUI(handle.name);
+        await scanProjectFolder();
+      } else {
+        cachedPendingDirHandle = handle;
+        applyPendingDirectoryUI(handle.name);
+      }
+    }
+
+    function applyConnectedDirectoryUI(name) {
+      activeSession.project = name;
+      document.getElementById("topProjectBadge").textContent = name;
+      document.getElementById("topProjectBadge").className = "font-bold text-sky-300 truncate max-w-[150px]";
+      document.getElementById("storagePathInput").value = name;
+      document.getElementById("priorProjectLabel").textContent = name;
+      document.getElementById("reconnectBanner").classList.add("hidden");
+    }
+
+    function applyPendingDirectoryUI(name) {
+      activeSession.project = name;
+      const badge = document.getElementById("topProjectBadge");
+      badge.textContent = `⚡ Re-connect: ${name}`;
+      badge.className = "font-bold text-amber-300 truncate max-w-[170px] animate-pulse";
+      document.getElementById("storagePathInput").value = `${name} (Click Re-Authorize to unlock)`;
+      document.getElementById("savedFolderName").textContent = name;
+      document.getElementById("priorProjectLabel").textContent = name;
+      document.getElementById("reconnectBanner").classList.remove("hidden");
+    }
+
+    window.authorizeSavedDirectory = async function() {
+      if (!cachedPendingDirHandle) return;
+      try {
+        const status = await cachedPendingDirHandle.requestPermission({ mode: "readwrite" });
+        if (status === "granted") {
+          projectDirHandle = cachedPendingDirHandle;
+          cachedPendingDirHandle = null;
+          applyConnectedDirectoryUI(projectDirHandle.name);
+          setStatus(`Directory access restored: ${projectDirHandle.name}`);
+          await scanProjectFolder();
+        } else {
+          alert("Permission to access the folder was not granted.");
+        }
+      } catch (e) {
+        console.error("Authorization prompt failed:", e);
+      }
+    };
+
     window.openProjectModal = function() {
+      if (cachedPendingDirHandle) {
+        document.getElementById("savedFolderName").textContent = cachedPendingDirHandle.name;
+        document.getElementById("reconnectBanner").classList.remove("hidden");
+      }
       document.getElementById("newProjectInput").value = activeSession.project;
       toggleProjectModal();
     };
@@ -666,10 +782,9 @@
       }
       try {
         projectDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
-        document.getElementById("storagePathInput").value = projectDirHandle.name;
-        activeSession.project = projectDirHandle.name;
-        document.getElementById("topProjectBadge").textContent = projectDirHandle.name;
-        document.getElementById("priorProjectLabel").textContent = projectDirHandle.name;
+        cachedPendingDirHandle = null;
+        await saveDirectoryHandleToVault(projectDirHandle);
+        applyConnectedDirectoryUI(projectDirHandle.name);
         setStatus(`Connected folder: ${projectDirHandle.name}`);
         await scanProjectFolder();
       } catch (err) {
