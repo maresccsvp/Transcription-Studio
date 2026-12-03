@@ -3,15 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CCSVP Transcription Studio v .02 for EDGE and CHROME Browsers</title>
+  <title>CCSVP Transcription Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Qualitative transcript boxes: clean, legible, enlarged text */
-    .transcript-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 13.5px;
-      line-height: 1.7;
+    .btn-studio {
+      height: 2.25rem;
+      padding: 0 0.75rem;
+      background-color: #0c4a6e;
+      color: #bae6fd;
+      border: 1px solid #0369a1;
+      border-radius: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+      cursor: pointer;
     }
+    .btn-studio:hover {
+      background-color: #075985;
+      color: #ffffff;
+    }
+    .btn-studio:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(80%);
+    }
+
     .ts-token {
       cursor: pointer;
       display: inline-flex;
@@ -33,145 +55,109 @@
       color: #ffffff;
       transform: translateY(-1px);
     }
+    .transcript-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans w-full">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
 
-  <!-- Header -->
-  <header class="bg-slate-900 border-b border-slate-800 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow w-full">
-    <div>
-      <h1 class="text-base font-bold bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">
-        CCSVP Transcription Studio v .02 for MS Edge and Google Chrome browsers
-      </h1>
-      <p class="text-[10px] text-slate-400 font-mono">In-Browser Whisper • LLM and Manual Refinement • Full Audit Trail</p>
+  <!-- TOP HEADER -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <div>
+        <h1 class="text-base font-bold bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">
+          CCSVP Transcription Studio
+        </h1>
+        <p class="text-[10px] text-slate-400 font-mono">In-Browser WebGPU Whisper • LLM Refinement • for Chrome/Edge</p>
+      </div>
     </div>
 
-    <!-- Unified Header Actions Bar -->
     <div class="flex flex-wrap items-center gap-2">
-      <button id="btnHardwareStatus" onclick="showHardwareInfo()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-        <span id="hwIcon">⚡</span> <span id="hwLabel">GPU</span>
+      <button onclick="openProjectModal()" class="btn-studio" title="Manage Local Storage Folder and Projects">
+        📁 File Location: <span id="topProjectBadge" class="font-bold text-sky-300 truncate max-w-[150px]">Default_Project</span>
       </button>
-
-      <button onclick="openConfigModal()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-        <span>⚙️</span> <span>LLM Setup</span>
+      <button onclick="resetSession()" class="btn-studio">
+        🔄 New Transcript
       </button>
-
-      <button onclick="openPriorModal()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-        <span>⏮️</span> <span>Prior Sessions</span>
+      <button onclick="openPriorModal()" class="btn-studio">
+        ⏮️ Retrieve Transcript
       </button>
-
-      <button onclick="saveProjectSession()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-        <span>💾</span> <span>Save Session</span>
+      <button onclick="saveProjectSession()" class="btn-studio" title="Saves session JSON state">
+        💾 Save Session
       </button>
-
-      <button onclick="exportAuditSession()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-        <span>📄</span> <span>Export .txt</span>
-      </button>
-
-      <button onclick="resetSession()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-        <span>🔄</span> <span>New Session</span>
+      <button onclick="saveTxtFile()" class="btn-studio" title="Prompts for a location anywhere on your PC to save transcript">
+        📄 Save .txt
       </button>
     </div>
   </header>
 
-  <!-- Full Width Main Workspace -->
-  <main class="flex-1 w-full px-6 py-5 space-y-5">
+  <main class="flex-1 w-full px-6 py-5 space-y-6">
 
-    <!-- PROVENANCE & PERFORMANCE BANNER -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs font-mono grid grid-cols-2 md:grid-cols-6 gap-3 shadow w-full">
-      <div>
-        <span class="text-slate-500 block">Session ID:</span>
-        <span id="metaSessionId" class="text-sky-300 font-bold truncate block">None</span>
-      </div>
-      <div>
-        <span class="text-slate-500 block">Audio File:</span>
-        <span id="metaAudioName" class="text-slate-200 truncate block">None loaded</span>
-      </div>
-      <div>
-        <span class="text-slate-500 block">SHA-256 Provenance:</span>
-        <span id="metaSha" class="text-sky-400 truncate block cursor-pointer" title="Click to copy hash" onclick="copyText('metaSha')">Pending...</span>
-      </div>
-      <div>
-        <span class="text-slate-500 block">Duration:</span>
-        <span id="metaDuration" class="text-slate-200">00:00:00</span>
-      </div>
-      <div>
-        <span class="text-slate-500 block">Acoustic Speed:</span>
-        <span id="metaSpeed" class="text-emerald-400">Ready</span>
-      </div>
-      <div>
-        <span class="text-slate-500 block">Manual Edits:</span>
-        <span id="diffCounterBadge" class="text-slate-400 font-semibold">0 edits vs raw</span>
-      </div>
-    </section>
-
-    <!-- STEP 1: INGESTION, MIC RECORDING & WHISPER TRANSCRIPTION -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4 w-full">
-      <div class="flex justify-between items-center">
+    <!-- STEP 1: RAW ACOUSTIC TRANSCRIPTION -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-bold text-sky-400 text-xs uppercase tracking-wider flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 1. Ingestion & Whisper Transcription
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 1. Raw Acoustic Transcription 
         </h2>
-        <span id="tickerBadge" class="text-xs font-mono text-emerald-400 hidden">⏱️ Transcribing...</span>
+        <div class="flex items-center gap-2">
+          <span id="tickerBadge" class="text-xs font-mono text-amber-400 hidden">⏱️ [00:00:00]</span>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 bg-slate-950 p-3.5 rounded-lg border border-slate-800 text-xs items-end">
-        <!-- Audio Ingestion (File or Mic) -->
-        <div class="xl:col-span-2">
-          <label class="block text-slate-400 mb-1">Audio Source (File or Mic):</label>
-          <div class="flex gap-2">
-            <button type="button" onclick="document.getElementById('mediaUpload').click()" class="flex-1 h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-              <span>📂</span> <span>Open File</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs">
+        
+        <!-- Audio Ingestion with Permanently Affixed Stop Button -->
+        <div class="flex flex-col gap-1.5 min-w-0">
+          <label class="block text-slate-400">Audio Ingestion:</label>
+          <div class="grid grid-cols-3 gap-1.5 w-full">
+            <button id="recordBtn" onclick="toggleRecording()" class="btn-studio !px-1 text-xs truncate" title="Record from Microphone">
+              <span id="recordIcon">🎙️</span> <span id="recordText" class="truncate">Record</span>
             </button>
-            <input type="file" id="mediaUpload" accept="audio/*,video/*" class="hidden" onchange="handleFileUpload(event)">
-
-            <button type="button" id="btnRecordMic" onclick="toggleMicRecord()" class="flex-1 h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-              <span id="micIcon">🎙️</span> <span id="micLabel">Record Mic</span>
+            <button id="openFileBtn" onclick="triggerOpenAudio()" class="btn-studio !px-1 text-xs truncate" title="Open Audio or Video File">
+              <span>📂</span> <span class="truncate">Open</span>
             </button>
+            <button id="stopTranscribeBtn" onclick="stopTranscription()" disabled class="btn-studio !px-1 text-xs truncate bg-rose-950/40 border-rose-900 text-rose-400 hover:bg-rose-900 disabled:opacity-30 disabled:cursor-not-allowed" title="Stop Active Transcription">
+              <span>⏹️</span> <span class="truncate">Stop</span>
+            </button>
+            <input type="file" id="mediaUpload" class="hidden" accept="audio/*,video/*" onchange="handleFileUpload(event)">
+            <input type="file" id="linkAudioUpload" class="hidden" accept="audio/*,video/*" onchange="handleLinkAudioFile(event)">
           </div>
         </div>
 
-        <!-- Project Folder Picker -->
-        <div>
-          <label class="block text-slate-400 mb-1">Project Folder (Disk):</label>
-          <button type="button" onclick="selectProjectFolder()" class="w-full h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-between truncate shadow-sm" title="Connect local project folder">
-            <span class="truncate" id="projectFolderLabel">📁 Select Folder...</span>
-          </button>
-        </div>
-
-        <!-- Model Picker -->
-        <div>
-          <label class="block text-slate-400 mb-1">Whisper Model:</label>
-          <select id="modelSelect" class="w-full h-9 bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 focus:outline-none text-xs">
-            <option value="onnx-community/whisper-base" selected>Base (~75MB • Recommended)</option>
-            <option value="onnx-community/whisper-small">Small (~250MB • High Accuracy)</option>
-            <option value="onnx-community/whisper-large-v3-turbo">Large-v3-Turbo (~800MB • Precision)</option>
+        <div class="min-w-0">
+          <label class="block text-slate-400 mb-1">Whisper Model (ONNX):</label>
+          <select id="whisperSelect" class="h-9 w-full bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 focus:outline-none text-xs">
+            <option value="onnx-community/whisper-tiny">Whisper Tiny (~40MB • Ultra Fast)</option>
+            <option value="onnx-community/whisper-base" selected>Whisper Base (~75MB • Recommended)</option>
+            <option value="onnx-community/whisper-small">Whisper Small (~250MB • High Accuracy)</option>
+            <option value="onnx-community/whisper-large-v3-turbo">Whisper Large-v3-Turbo (~800MB • Precision)</option>
           </select>
         </div>
 
-        <!-- Timestamp Syntax -->
-        <div>
-          <label class="block text-slate-400 mb-1">Timestamps:</label>
-          <select id="caqdasFormat" class="w-full h-9 bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 focus:outline-none text-xs">
-            <option value="nvivo_continuous" selected>NVivo: [00:00:04] (Per Segment)</option>
+        <div class="min-w-0">
+          <label class="block text-slate-400 mb-1">Hardware Acceleration:</label>
+          <select id="computeDevice" class="h-9 w-full bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 focus:outline-none font-medium text-xs">
+            <option value="webgpu">WebGPU (Hardware Accelerated)</option>
+            <option value="wasm">CPU (WebAssembly Fallback)</option>
+          </select>
+        </div>
+
+        <div class="min-w-0">
+          <label class="block text-slate-400 mb-1">TimeStamp Format:</label>
+          <select id="caqdasFormat" class="h-9 w-full bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 focus:outline-none text-xs">
+            <option value="nvivo_30">NVivo: [00:00:30] (Interval)</option>
+            <option value="maxqda_30">MAXQDA: #00:00:30# (Interval)</option>
+            <option value="nvivo_continuous">NVivo: [00:00:04] (Per Segment)</option>
             <option value="maxqda_continuous">MAXQDA: #00:00:04# (Per Segment)</option>
-            <option value="nvivo_30">Periodic NVivo: [00:00:30]</option>
-            <option value="maxqda_30">Periodic MAXQDA: #00:00:30#</option>
-            <option value="none">Continuous (No Timestamps)</option>
+            <option value="none">None (Continuous Raw Text)</option>
           </select>
-        </div>
-
-        <!-- Action Button -->
-        <div class="flex gap-2">
-          <button id="btnTranscribe" onclick="startWhisperTranscription()" class="flex-1 h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-            <span>▶</span> <span>Transcribe</span>
-          </button>
-          <button id="btnCancel" onclick="cancelTranscription()" disabled class="h-9 px-3 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center disabled:opacity-30">
-            ⏹
-          </button>
         </div>
       </div>
 
-      <!-- Real-Time Chunk Progress Bar -->
+      <!-- Real-Time Download/Chunk Progress Bar -->
       <div id="progressContainer" class="hidden space-y-1.5 bg-slate-950 p-3 rounded-lg border border-slate-800">
         <div class="flex justify-between text-[11px] font-mono">
           <span id="progressStatus" class="text-sky-400">Ready</span>
@@ -182,53 +168,53 @@
         </div>
       </div>
 
-      <!-- Stage 1 Output (Immutable Raw) -->
       <div>
         <div class="flex justify-between items-center mb-1">
           <label class="text-xs text-slate-400 font-semibold flex items-center gap-1.5">
             <span>Stage 1 Immutable Raw Transcript</span>
             <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">🔒 Read-Only Record</span>
           </label>
-          <button onclick="copyText('rawText')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-            <span>📋</span> <span>Copy Raw</span>
-          </button>
         </div>
-        <textarea id="rawText" rows="6" readonly class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-slate-300 focus:outline-none resize-y select-text cursor-default" placeholder="Immutable raw acoustic transcription will stream here..."></textarea>
+        <textarea id="rawText" rows="6" readonly class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-400 focus:outline-none resize-y select-text cursor-default" placeholder="Immutable raw acoustic transcription will stream here..."></textarea>
       </div>
     </section>
 
-    <!-- STEP 2: MANUAL VERIFICATION WORKSPACE & AUDIO REPLAY -->
-    <section id="stage2Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4 w-full">
+    <!-- STEP 2: MANUAL EDITING -->
+    <section id="stage2Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
           <h2 class="font-bold text-sky-300 text-xs uppercase tracking-wider flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 2. Manual Editing & Audio Replay
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 2. Manual Editing
           </h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Listen and edit text. Click timestamps to seek audio.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Edit text manually using audio player.</p>
         </div>
 
-        <button onclick="reloadRawIntoEditor()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm" title="Reset edited text back to Stage 1 raw">
-          <span>↺</span> <span>Revert to Raw</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <span id="diffCounterBadge" class="text-[11px] font-mono px-2 py-1 rounded bg-slate-950 text-slate-400 border border-slate-800">
+            0 edits vs raw
+          </span>
+          <button onclick="reloadRawIntoEditor()" class="btn-studio h-7 text-[11px]" title="Reset edited text back to Stage 1 raw">
+            ↺ Revert to Raw
+          </button>
+        </div>
       </div>
 
-      <!-- AUDIO REPLAY CONTROLS -->
       <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex items-center gap-2 font-mono">
-            <span class="text-sky-400 font-bold">🎧 Master Audio:</span>
+            <span class="text-sky-400 font-bold">🎧 Audio Master:</span>
             <span id="playerAudioLabel" class="text-slate-400 truncate max-w-xs md:max-w-md">No audio loaded</span>
           </div>
 
-          <div class="flex items-center gap-2 font-mono text-[11px]">
-            <span class="text-slate-400">Speed:</span>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            <span class="text-slate-400">Playback Speed:</span>
             <div class="flex items-center border border-slate-700 rounded overflow-hidden">
-              <button onclick="setPlaySpeed(1.0)" id="spd100" class="px-2 py-1 bg-sky-800 text-white font-bold">1.0x</button>
-              <button onclick="setPlaySpeed(0.75)" id="spd075" class="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border-l border-slate-700">3/4x</button>
-              <button onclick="setPlaySpeed(0.5)" id="spd050" class="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border-l border-slate-700">1/2x</button>
-              <button onclick="setPlaySpeed(0.25)" id="spd025" class="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border-l border-slate-700">1/4x</button>
+              <button onclick="setPlaySpeed(1.0)" id="spd100" class="px-2.5 py-1 bg-sky-800 text-white font-bold text-xs">1.0x</button>
+              <button onclick="setPlaySpeed(0.75)" id="spd075" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border-l border-slate-700 text-xs">3/4x</button>
+              <button onclick="setPlaySpeed(0.5)" id="spd050" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border-l border-slate-700 text-xs">1/2x</button>
+              <button onclick="setPlaySpeed(0.25)" id="spd025" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border-l border-slate-700 text-xs">1/4x</button>
             </div>
-            <label class="flex items-center gap-1.5 ml-2 cursor-pointer text-slate-300" title="Automatically rewinds 1.5s on unpause to re-establish context">
+            <label class="flex items-center gap-1.5 ml-2 cursor-pointer text-slate-300">
               <input type="checkbox" id="chkAutoBacktrack" checked class="rounded bg-slate-900 text-sky-600 focus:ring-0">
               <span>Auto-Rewind 1.5s</span>
             </label>
@@ -237,7 +223,6 @@
 
         <audio id="audioPlayer" controls class="w-full h-9 accent-sky-500"></audio>
 
-        <!-- Ergonomics & Shortcuts Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 font-mono bg-slate-900/60 p-2 rounded border border-slate-800/80">
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-slate-500 font-bold uppercase tracking-wider">Shortcuts:</span>
@@ -245,50 +230,59 @@
             <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-300">Ctrl + &larr;</kbd> -3s</span>
             <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-300">Ctrl + &rarr;</kbd> +3s</span>
           </div>
-          <span class="text-[10px] text-slate-500">Audio automatically rewinds on unpause to maintain transcription context</span>
+        </div>
+
+        <div id="flagJumpContainer" class="hidden space-y-1.5 pt-1 border-t border-slate-800/80">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-amber-400 font-semibold flex items-center gap-1">
+              ⚠️ Low Confidence / Acoustic Anomaly Jump-List:
+            </span>
+            <span class="text-[10px] text-slate-500">Click any flag to jump audio player to that timestamp</span>
+          </div>
+          <div id="flagPillsList" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto"></div>
         </div>
       </div>
 
-      <!-- INTERACTIVE TIMESTAMPS JUMP BAR -->
       <div id="timestampBar" class="hidden space-y-1">
         <div class="flex justify-between items-center text-[11px] text-slate-400">
-          <span>Click any marker below to seek audio:</span>
+          <span>Interactive Timestamps (Click to seek audio):</span>
           <span id="tsBarCount" class="font-mono text-sky-400">0 markers</span>
         </div>
         <div id="tsChipsWrapper" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto p-2 bg-slate-950 rounded-lg border border-slate-800"></div>
       </div>
 
-      <!-- Editable Workspace Textarea -->
       <div>
         <div class="flex justify-between items-center mb-1">
-          <label class="text-xs text-slate-300 font-semibold">Stage 2 Verified Qualitative Transcript (Editable):</label>
-          <button onclick="copyText('verifiedText')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-            <span>📋</span> <span>Copy Verified</span>
-          </button>
+          <label class="text-xs text-slate-300 font-semibold">Verified Qualitative Transcript (Editable; Autosaved):</label>
         </div>
-        <textarea id="verifiedText" rows="10" oninput="handleVerifiedInput()" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-slate-100 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Verified text will appear here..."></textarea>
+        <textarea id="verifiedText" rows="10" oninput="handleVerifiedInput()" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-100 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Verified text will appear here once transcription starts, or you can paste text directly..."></textarea>
       </div>
     </section>
 
-    <!-- STEP 3: REFINED TRANSCRIPT (LLM TURN & FIDELITY REFINEMENT) -->
-    <section id="stage3Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4 w-full">
+    <!-- STEP 3: REFINED TRANSCRIPT -->
+    <section id="stage3Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
           <h2 class="font-bold text-sky-400 text-xs uppercase tracking-wider flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 3. LLM Dialogue Refinement
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 3. LLM/AI Editing
           </h2>
           <div class="flex items-center gap-2 mt-0.5">
-            <span class="text-[11px] text-slate-400">Active Endpoint:</span>
-            <span id="stage3ActiveLlmLabel" class="text-[11px] font-mono text-sky-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">Ollama (llama3.1)</span>
+            <span class="text-[11px] text-slate-400">Using:</span>
+            <span id="stage3ActiveLlmLabel" class="text-[11px] font-mono text-sky-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">Loading active model...</span>
           </div>
         </div>
-        <span id="stage3TPS" class="text-xs text-sky-300 font-mono"></span>
+        <div class="flex items-center gap-2">
+          <span id="stage3TPS" class="text-xs text-sky-300 font-mono"></span>
+          <button onclick="openConfigModal()" class="btn-studio">
+            ⚙️ LLM Config
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs bg-slate-950 p-3 rounded-lg border border-slate-800">
         <label class="flex items-center gap-2 p-2 bg-slate-900 rounded border border-slate-800 cursor-pointer">
           <input type="checkbox" id="chkGrammar" checked class="rounded bg-slate-950 text-sky-600 focus:ring-0">
-          <span class="text-slate-200">1. Clean false starts & stutters</span>
+          <span class="text-slate-200">1. Clean false starts & repair grammar</span>
         </label>
         <label class="flex items-center gap-2 p-2 bg-slate-900 rounded border border-slate-800 cursor-pointer">
           <input type="checkbox" id="chkMeaning" checked class="rounded bg-slate-950 text-sky-600 focus:ring-0">
@@ -296,44 +290,44 @@
         </label>
         <label class="flex items-center gap-2 p-2 bg-slate-900 rounded border border-slate-800 cursor-pointer">
           <input type="checkbox" id="chkSpeakerTurns" checked class="rounded bg-slate-950 text-sky-600 focus:ring-0">
-          <span class="text-slate-200">3. Format turns: Speaker A, B</span>
+          <span class="text-slate-200">3. Sequence turns: Speaker A, B</span>
         </label>
         <div class="md:col-span-3">
           <label class="block text-[11px] text-slate-400 mb-1">Researcher Instructions for Dialogue Refinement:</label>
-          <textarea id="customSysPrompt" rows="2" class="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-slate-200 focus:outline-none placeholder-slate-600 font-mono" placeholder="e.g., Anonymize names to [Participant_01], preserve regional slang..."></textarea>
+          <textarea id="customSysPrompt" rows="2" class="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-slate-200 focus:outline-none placeholder-slate-600 font-mono" placeholder="e.g. Preserve dialect in brackets, anonymize names to [Participant_01]..."></textarea>
         </div>
       </div>
 
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2">
-          <button id="btnTransform" onclick="triggerTransform()" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-            <span>✨</span> <span>Run Step 3 Transformation</span>
-          </button>
-          <button id="btnStopTransform" onclick="stopLLMStream()" disabled class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-30">
-            <span>⏹️</span> <span>Stop</span>
-          </button>
-        </div>
-        <button onclick="copyText('cleanedText')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-          <span>📋</span> <span>Copy Stage 3</span>
+      <div class="flex items-center gap-2">
+        <button id="btnTransform" onclick="triggerTransform()" class="btn-studio">
+          ✨ Run Step 3 Transformation
+        </button>
+        <button id="btnStopTransform" onclick="stopLLMStream()" class="btn-studio bg-rose-950 border-rose-700 text-rose-300 hover:bg-rose-900 hidden">
+          ⏹️ Stop Generation
         </button>
       </div>
 
-      <textarea id="cleanedText" rows="8" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-slate-200 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Refined dialogue and speaker turns will stream here..."></textarea>
+      <textarea id="cleanedText" rows="8" oninput="queueAutosave()" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Refined dialogue and speaker turns will appear here..."></textarea>
     </section>
 
     <!-- STEP 4: TRANSLATED TRANSCRIPT -->
-    <section id="stage4Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4 w-full">
+    <section id="stage4Section" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
           <h2 class="font-bold text-sky-400 text-xs uppercase tracking-wider flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 4. Qualitative Translation
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> 4. LLM/AI Translation
           </h2>
           <div class="flex items-center gap-2 mt-0.5">
-            <span class="text-[11px] text-slate-400">Active Endpoint:</span>
-            <span id="stage4ActiveLlmLabel" class="text-[11px] font-mono text-sky-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">Ollama (llama3.1)</span>
+            <span class="text-[11px] text-slate-400">Using:</span>
+            <span id="stage4ActiveLlmLabel" class="text-[11px] font-mono text-sky-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">Loading active model...</span>
           </div>
         </div>
-        <span id="stage4TPS" class="text-xs text-sky-300 font-mono"></span>
+        <div class="flex items-center gap-2">
+          <span id="stage4TPS" class="text-xs text-sky-300 font-mono"></span>
+          <button onclick="openConfigModal()" class="btn-studio">
+            ⚙️ LLM Config
+          </button>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs">
@@ -361,55 +355,81 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="btnTransStage2" onclick="triggerTranslation('stage2')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-            <span>➔</span> <span>Translate from Step 2 (Verified)</span>
+          <button id="btnTrans2" onclick="triggerTranslation('stage2')" class="btn-studio">
+            ➔ Translate from Step 2 (Verified)
           </button>
-          <button id="btnTransStage3" onclick="triggerTranslation('stage3')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-            <span>➔</span> <span>Translate from Step 3 (Refined)</span>
+          <button id="btnTrans3" onclick="triggerTranslation('stage3')" class="btn-studio">
+            ➔ Translate from Step 3 (Refined)
           </button>
-          <button id="btnStopTranslate" onclick="stopLLMStream()" disabled class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-30">
-            <span>⏹️</span> <span>Stop</span>
+          <button id="btnStopTranslate" onclick="stopLLMStream()" class="btn-studio bg-rose-950 border-rose-700 text-rose-300 hover:bg-rose-900 hidden">
+            ⏹️ Stop Translation
           </button>
         </div>
       </div>
 
-      <div class="flex justify-end">
-        <button onclick="copyText('translatedText')" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-          <span>📋</span> <span>Copy Stage 4</span>
-        </button>
-      </div>
-
-      <textarea id="translatedText" rows="8" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-slate-200 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Translation will stream here..."></textarea>
+      <textarea id="translatedText" rows="8" oninput="queueAutosave()" class="transcript-box w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-200 focus:ring-1 focus:ring-sky-500 focus:outline-none resize-y" placeholder="Translation will stream here..."></textarea>
     </section>
   </main>
 
-  <!-- MODAL: PRIOR SESSIONS RECALL -->
-  <div id="priorSessionModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+  <!-- MODAL: STORAGE LOCATION & PROJECTS -->
+  <div id="projectFolderModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 max-w-lg w-full space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          📁 Storage Location & Project
+        </h3>
+        <button onclick="toggleProjectModal()" class="text-slate-500 hover:text-white text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="block text-slate-400 font-semibold">Active Connected Directory (Browser File System Access):</label>
+        <div class="flex gap-2">
+          <input type="text" id="storagePathInput" readonly class="h-9 flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 text-sky-200 font-mono text-xs focus:outline-none" placeholder="No directory connected">
+          <button onclick="connectProjectDirectory()" class="btn-studio" title="Select PC Directory">
+            Select Folder...
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 text-xs pt-3 border-t border-slate-800">
+        <label class="block text-slate-400 font-semibold">Current Project Name:</label>
+        <div class="flex gap-2">
+          <input type="text" id="newProjectInput" placeholder="Default_Project" class="h-9 flex-1 bg-slate-950 border border-slate-700 rounded px-2 text-slate-200 focus:outline-none font-mono">
+          <button onclick="applyProjectName()" class="btn-studio">
+            Apply Name
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RETRIEVE PRIOR TRANSCRIPT -->
+  <div id="priorSessionModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 max-w-xl w-full space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
         <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-          ⏮️ Recall Prior Qualitative Session
+          ⏮️ Retrieve Prior Transcript
         </h3>
         <button onclick="togglePriorModal()" class="text-slate-500 hover:text-white text-lg">&times;</button>
       </div>
 
       <div>
         <label class="block text-xs font-semibold text-slate-400 mb-1">
-          Sessions in Project Folder: <span id="priorFolderLabel" class="text-sky-400">None connected</span>
+          Saved Sessions in Connected Folder: <span id="priorProjectLabel" class="text-sky-400">Default_Project</span>
         </label>
         <div id="priorSessionList" class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 max-h-56 overflow-y-auto space-y-1.5 text-xs">
-          <p class="text-slate-500">Connect a local project folder above to see saved sessions...</p>
+          <p class="text-slate-500">Connect a folder above or import a .json file directly.</p>
         </div>
       </div>
 
       <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2">
         <label class="block text-xs font-semibold text-sky-400">Or Open .session.json File from Disk</label>
-        <input type="file" id="priorFileInput" accept=".json" class="block w-full text-xs text-slate-400 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:bg-sky-900 file:text-sky-200 cursor-pointer" onchange="handleSessionFilePicker(event)">
+        <input type="file" id="priorFileInput" accept=".json" class="block w-full text-xs text-slate-400 file:mr-2 file:h-8 file:px-2.5 file:rounded file:border file:border-sky-700 file:text-xs file:bg-sky-900 file:text-sky-200 cursor-pointer" onchange="handleSessionFilePicker(event)">
       </div>
     </div>
   </div>
 
-  <!-- MODAL: PERSISTENT LLM CONFIGURATION -->
+  <!-- MODAL: LLM CONFIGURATION -->
   <div id="configModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -417,43 +437,43 @@
           <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
             ⚙️ LLM Endpoint & Model Setup
           </h3>
-          <p class="text-[11px] text-slate-400 font-mono">Persisted locally in browser localStorage</p>
+          <p class="text-[11px] text-slate-400 font-mono">Persisted in browser localStorage</p>
         </div>
         <button onclick="toggleConfigModal()" class="text-slate-500 hover:text-white text-lg">&times;</button>
       </div>
 
       <div class="grid grid-cols-3 gap-2 p-1 bg-slate-950 rounded-lg text-xs font-medium">
-        <button type="button" onclick="selectPreset('ollama')" id="tabOllama" class="h-9 rounded transition flex items-center justify-center">Local Ollama</button>
-        <button type="button" onclick="selectPreset('lan')" id="tabLan" class="h-9 rounded transition flex items-center justify-center">LAN Server (vLLM)</button>
-        <button type="button" onclick="selectPreset('cloud')" id="tabCloud" class="h-9 rounded transition flex items-center justify-center">Cloud / Custom</button>
+        <button type="button" onclick="selectPreset('ollama')" id="tabOllama" class="h-8 rounded transition">Local Ollama</button>
+        <button type="button" onclick="selectPreset('lan')" id="tabLan" class="h-8 rounded transition">LAN Server (vLLM)</button>
+        <button type="button" onclick="selectPreset('cloud')" id="tabCloud" class="h-8 rounded transition">Cloud / Custom</button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
           <label class="block text-slate-400 mb-1">API Endpoint Base URL:</label>
-          <input type="text" id="cfgUrl" class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-sky-200 font-mono focus:border-sky-500 focus:outline-none">
+          <input type="text" id="cfgUrl" class="h-9 w-full bg-slate-950 border border-slate-800 rounded px-2 text-sky-200 font-mono focus:border-sky-500 focus:outline-none">
         </div>
 
         <div>
           <label class="block text-slate-400 mb-1">API Key (or 'EMPTY' for Local/LAN):</label>
-          <input type="password" id="cfgKey" class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-white font-mono focus:border-sky-500 focus:outline-none" placeholder="EMPTY">
+          <input type="password" id="cfgKey" class="h-9 w-full bg-slate-950 border border-slate-800 rounded px-2 text-white font-mono focus:border-sky-500 focus:outline-none" placeholder="EMPTY">
         </div>
 
         <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-2">
           <div class="flex justify-between items-center">
             <span class="text-slate-400 font-semibold">Active Model Name:</span>
-            <button type="button" onclick="testConnectionAndFetchModels()" id="btnTestConn" class="h-8 px-2.5 bg-sky-900/80 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded text-[11px] transition flex items-center gap-1 font-mono">
-              🔍 Test & Pull Models
+            <button type="button" onclick="testConnectionAndFetchModels()" id="btnTestConn" class="btn-studio h-8 text-[11px]">
+              🔍 Test Connection & Pull Models
             </button>
           </div>
 
           <div id="modelDropdownContainer" class="hidden">
-            <label class="block text-[10px] text-emerald-400 font-mono mb-1">Discovered on Server:</label>
-            <select id="cfgModelDropdown" onchange="applyDropdownModel()" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-sky-300 font-mono text-xs focus:outline-none"></select>
+            <label class="block text-[10px] text-emerald-400 font-mono mb-1">Models Discovered on Endpoint:</label>
+            <select id="cfgModelDropdown" onchange="applyDropdownModel()" class="h-9 w-full bg-slate-900 border border-slate-700 rounded px-2 text-sky-300 font-mono text-xs focus:outline-none"></select>
           </div>
 
           <div>
-            <input type="text" id="cfgModel" class="w-full bg-slate-900 border border-slate-800 rounded p-2 text-white font-mono focus:border-sky-500 focus:outline-none" placeholder="llama3.1:latest">
+            <input type="text" id="cfgModel" class="h-9 w-full bg-slate-900 border border-slate-800 rounded px-2 text-white font-mono focus:border-sky-500 focus:outline-none" placeholder="llama3.1:latest">
           </div>
 
           <div id="connTestResult" class="text-[11px] font-mono hidden p-1.5 rounded"></div>
@@ -461,18 +481,25 @@
       </div>
 
       <div class="flex justify-between items-center pt-2 border-t border-slate-800">
-        <button onclick="toggleConfigModal()" class="h-9 px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition">Cancel</button>
-        <button onclick="saveAndApplyConfig()" class="h-9 px-4 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center gap-1 shadow-sm">
+        <button onclick="toggleConfigModal()" class="btn-studio bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700">Cancel</button>
+        <button onclick="saveAndApplyConfig()" class="btn-studio">
           💾 Save & Apply
         </button>
       </div>
     </div>
   </div>
 
-  <script type="module">
-    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+  <!-- STATUS BAR / FOOTER -->
+  <footer id="statusBar" class="bg-slate-950 border-t border-slate-800 px-6 py-2 text-xs text-slate-500 flex justify-between font-mono">
+    <span id="statusMsg">Ready.</span>
+    <span>CCSVP Transcription Studio (Web Edition)</span>
+  </footer>
 
-    // Core application state
+  <!-- SCRIPT ENGINE -->
+  <script type="module">
+    import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+
+    // Core State
     let transcriber = null;
     let currentLoadedModel = null;
     let selectedAudioBuffer = null;
@@ -481,26 +508,69 @@
     let isCancelled = false;
     let audioWasPaused = true;
     let projectDirHandle = null;
-    let hardwareAdapterInfo = null;
-    let activeLLMController = null; // AbortController for stopping LLM generation
+    let autosaveDebounceTimer = null;
+    let transcriptGeneratedInSession = false;
+    let activeLLMController = null;
 
-    // Microphone recording state
+    // Mic Recording State
     let mediaRecorder = null;
-    let audioRecordChunks = [];
-    let isRecordingMic = false;
+    let audioChunks = [];
+    let isRecording = false;
 
-    // Persistent LLM configuration
+    // IndexedDB constants for local audio blob persistence
+    const DB_NAME = "CCSVP_Audio_Vault";
+    const STORE_NAME = "session_audio";
+
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          req.result.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function persistAudioToVault(sessionId, blob, filename) {
+      try {
+        const db = await openAudioDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put({ blob, filename }, sessionId);
+        return new Promise((resolve) => {
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        console.warn("Audio caching to IndexedDB failed:", e);
+        return false;
+      }
+    }
+
+    async function retrieveAudioFromVault(sessionId) {
+      try {
+        const db = await openAudioDB();
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(sessionId);
+        return new Promise((resolve) => {
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
     let currentConfig = {
       preset_type: "ollama",
-      llm_url: "http://localhost:11434/v1",
+      llm_url: "http://127.0.0.1:11434/v1",
       llm_model: "llama3.1:latest",
       llm_key: "EMPTY"
     };
 
-    // ACTIVE SESSION OBJECT (Serialized to .session.json)
     const activeSession = {
       session_id: "",
-      participant_id: "Participant_01",
+      project: "Default_Project",
       created_at: new Date().toISOString(),
       last_modified: new Date().toISOString(),
       completed_stages: [],
@@ -510,10 +580,13 @@
         filesize_mb: 0,
         duration_fmt: "00:00:00",
         whisper_model: "",
-        speed_factor: "Ready",
+        device: "webgpu",
+        speed_factor: "N/A",
         elapsed_sec: 0,
+        flagged_segments: 0,
         verified_edits_count: 0,
-        llm_model: ""
+        llm_model: "",
+        llm_tps: 0
       },
       content: {
         stage1_raw: "",
@@ -522,242 +595,87 @@
         stage4_translated: ""
       },
       config: {
-        caqdas_syntax: "nvivo_continuous",
+        caqdas_syntax: "nvivo_30",
         target_lang: "English"
       }
     };
 
     window.addEventListener("DOMContentLoaded", async () => {
       loadSavedConfig();
-      checkHardwareStatus();
+      generateDefaultSessionName();
+      await checkHardwareSupport();
       setupAudioPlayerBacktrack();
       setupKeyboardShortcuts();
-      generateDefaultSessionId();
+      setStatus("Qualitative studio ready.");
     });
 
-    // ================= 1. WEBGPU HARDWARE BUTTON =================
+    // ================= 1. HARDWARE & STATUS =================
 
-    async function checkHardwareStatus() {
-      const hwIcon = document.getElementById("hwIcon");
-      const hwLabel = document.getElementById("hwLabel");
-      const btn = document.getElementById("btnHardwareStatus");
-
+    async function checkHardwareSupport() {
+      const devSelect = document.getElementById("computeDevice");
       if ("gpu" in navigator) {
         try {
-          const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+          const adapter = await navigator.gpu.requestAdapter();
           if (adapter) {
-            hardwareAdapterInfo = adapter.info || { architecture: "Dedicated/Integrated GPU" };
-            hwIcon.textContent = "⚡";
-            hwLabel.textContent = "GPU";
-            btn.title = "Hardware: WebGPU Hardware Acceleration Active";
+            devSelect.value = "webgpu";
             return;
           }
         } catch (e) {}
       }
-      hwIcon.textContent = "💻";
-      hwLabel.textContent = "CPU";
-      btn.title = "Hardware: Running on CPU via WebAssembly";
+      devSelect.value = "wasm";
     }
 
-    window.showHardwareInfo = function() {
-      const isGPU = document.getElementById("hwLabel").textContent === "GPU";
-      if (isGPU) {
-        alert("⚡ Hardware Acceleration: WebGPU Active\n\nYour graphics hardware is directly executing model tensor calculations inside the browser sandbox.");
-      } else {
-        alert("💻 Hardware Status: CPU (WebAssembly)\n\nWebGPU is either disabled or unavailable in this browser. Calculations are executing on the CPU.");
-      }
+    function setStatus(msg, isBusy = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.className = isBusy ? "text-amber-400 font-medium" : "text-slate-500";
+    }
+
+    function generateDefaultSessionName() {
+      const ts = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
+      activeSession.session_id = `Transcript_${ts}`;
+    }
+
+    // ================= 2. PROJECT FOLDER & MODALS =================
+
+    window.openProjectModal = function() {
+      document.getElementById("newProjectInput").value = activeSession.project;
+      toggleProjectModal();
     };
 
-    // ================= 2. PROJECT FOLDER & PERSISTENCE =================
+    window.toggleProjectModal = function() {
+      const m = document.getElementById("projectFolderModal");
+      m.classList.toggle("hidden");
+      m.classList.toggle("flex");
+    };
 
-    window.selectProjectFolder = async function() {
+    window.applyProjectName = function() {
+      const val = document.getElementById("newProjectInput").value.trim();
+      if (!val) return alert("Please enter a valid project name.");
+      activeSession.project = val;
+      document.getElementById("topProjectBadge").textContent = val;
+      document.getElementById("priorProjectLabel").textContent = val;
+      toggleProjectModal();
+      setStatus(`Active project: ${val}`);
+    };
+
+    window.connectProjectDirectory = async function() {
       if (!('showDirectoryPicker' in window)) {
-        alert("Your browser does not support the File System Access API. Please use Microsoft Edge or Google Chrome to select local folders.");
+        alert("Directory picker is not supported in this browser. Please use Chrome, Edge, or Opera.");
         return;
       }
-
       try {
         projectDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
-        document.getElementById("projectFolderLabel").textContent = `📁 ${projectDirHandle.name}`;
-        document.getElementById("priorFolderLabel").textContent = projectDirHandle.name;
+        document.getElementById("storagePathInput").value = projectDirHandle.name;
+        activeSession.project = projectDirHandle.name;
+        document.getElementById("topProjectBadge").textContent = projectDirHandle.name;
+        document.getElementById("priorProjectLabel").textContent = projectDirHandle.name;
+        setStatus(`Connected folder: ${projectDirHandle.name}`);
         await scanProjectFolder();
       } catch (err) {
-        if (err.name !== 'AbortError') console.error(err);
+        if (err.name !== "AbortError") console.error(err);
       }
     };
-
-    async function scanProjectFolder() {
-      if (!projectDirHandle) return;
-      const listEl = document.getElementById("priorSessionList");
-      listEl.innerHTML = '<span class="text-slate-500">Scanning folder for .session.json files...</span>';
-
-      const sessions = [];
-      try {
-        for await (const entry of projectDirHandle.values()) {
-          if (entry.kind === "file" && entry.name.endsWith(".session.json")) {
-            const file = await entry.getFile();
-            const text = await file.text();
-            try {
-              const data = JSON.parse(text);
-              sessions.push({
-                filename: entry.name,
-                session_id: data.session_id || entry.name,
-                participant_id: data.participant_id || "Unknown",
-                last_modified: new Date(file.lastModified).toLocaleString(),
-                completed_stages: data.completed_stages || [],
-                has_audio: Boolean(data.provenance?.saved_filename),
-                data: data
-              });
-            } catch (e) {}
-          }
-        }
-
-        if (sessions.length === 0) {
-          listEl.innerHTML = `<span class="text-slate-500">No .session.json files found in ${projectDirHandle.name}/</span>`;
-          return;
-        }
-
-        listEl.innerHTML = sessions.map((s, idx) => `
-          <div class="flex items-center justify-between p-2 rounded bg-slate-900 border border-slate-800 hover:border-sky-500 transition">
-            <div>
-              <p class="font-bold text-slate-200">${s.session_id}</p>
-              <p class="text-[10px] text-slate-400">Participant: ${s.participant_id} • Modified: ${s.last_modified}</p>
-              <div class="flex gap-1.5 mt-1">
-                ${s.completed_stages.map(st => `<span class="px-1.5 py-0.2 bg-slate-800 text-[9px] rounded text-sky-300 border border-slate-700">${st}</span>`).join("")}
-                ${s.has_audio ? '<span class="px-1.5 py-0.2 bg-sky-950 text-[9px] rounded text-sky-400 border border-sky-800">Audio Linked</span>' : ''}
-              </div>
-            </div>
-            <button onclick="recallSessionFromMemory(${idx})" class="h-9 px-3.5 bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 rounded transition font-medium text-xs flex items-center justify-center gap-1.5 shadow-sm">
-              Recall
-            </button>
-          </div>
-        `).join("");
-
-        window._cachedSessions = sessions;
-
-      } catch (err) {
-        listEl.innerHTML = `<span class="text-rose-400">Scan error: ${err.message}</span>`;
-      }
-    }
-
-    window.recallSessionFromMemory = async function(idx) {
-      const s = window._cachedSessions?.[idx];
-      if (!s) return;
-      await restoreSessionData(s.data);
-      togglePriorModal();
-    };
-
-    window.saveProjectSession = async function() {
-      activeSession.last_modified = new Date().toISOString();
-      activeSession.config.caqdas_syntax = document.getElementById("caqdasFormat").value;
-      activeSession.config.target_lang = document.getElementById("globalTargetLang").value;
-
-      activeSession.content.stage1_raw = document.getElementById("rawText").value;
-      activeSession.content.stage2_verified = document.getElementById("verifiedText").value;
-      activeSession.content.stage3_cleaned = document.getElementById("cleanedText").value;
-      activeSession.content.stage4_translated = document.getElementById("translatedText").value;
-
-      activeSession.completed_stages = [];
-      if (activeSession.content.stage1_raw) activeSession.completed_stages.push("Stage 1 (Raw ASR)");
-      if (activeSession.content.stage2_verified) activeSession.completed_stages.push("Stage 2 (Verified)");
-      if (activeSession.content.stage3_cleaned) activeSession.completed_stages.push("Stage 3 (Dialogue)");
-      if (activeSession.content.stage4_translated) activeSession.completed_stages.push("Stage 4 (Translated)");
-
-      const jsonStr = JSON.stringify(activeSession, null, 2);
-      const filename = `${activeSession.session_id}.session.json`;
-
-      if (projectDirHandle) {
-        try {
-          const fileHandle = await projectDirHandle.getFileHandle(filename, { create: true });
-          const writable = await fileHandle.createWritable();
-          await writable.write(jsonStr);
-          await writable.close();
-
-          if (rawAudioFile) {
-            try {
-              const audioHandle = await projectDirHandle.getFileHandle(rawAudioFile.name, { create: true });
-              const audioWritable = await audioHandle.createWritable();
-              await audioWritable.write(rawAudioFile);
-              await audioWritable.close();
-            } catch (e) {
-              console.warn("Audio copy skipped:", e);
-            }
-          }
-
-          alert(`Session saved to folder '${projectDirHandle.name}':\n\n📄 ${filename}\n🎧 ${rawAudioFile ? rawAudioFile.name : 'No audio'}`);
-          await scanProjectFolder();
-          return;
-        } catch (e) {
-          console.error("Direct folder save failed, falling back to download:", e);
-        }
-      }
-
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-      alert(`Session JSON downloaded:\n\n${filename}\n\nTip: Connect a local Project Folder in Step 1 to auto-save directly to disk.`);
-    };
-
-    window.handleSessionFilePicker = function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (event) => {
-        try {
-          const data = JSON.parse(event.target.result);
-          await restoreSessionData(data);
-          togglePriorModal();
-        } catch (err) {
-          alert("Invalid session JSON: " + err.message);
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    async function restoreSessionData(data) {
-      Object.assign(activeSession, data);
-
-      document.getElementById("metaSessionId").textContent = data.session_id || "Loaded";
-      document.getElementById("caqdasFormat").value = data.config?.caqdas_syntax || "nvivo_continuous";
-      document.getElementById("globalTargetLang").value = data.config?.target_lang || "English";
-
-      const p = data.provenance || {};
-      document.getElementById("metaAudioName").textContent = p.saved_filename || "None";
-      document.getElementById("metaSha").textContent = p.sha256 ? p.sha256.substring(0, 16) + "..." : "Pending...";
-      document.getElementById("metaDuration").textContent = p.duration_fmt || "00:00:00";
-      document.getElementById("metaSpeed").textContent = p.speed_factor || "Ready";
-
-      document.getElementById("rawText").value = data.content?.stage1_raw || "";
-      document.getElementById("verifiedText").value = data.content?.stage2_verified || data.content?.stage1_raw || "";
-      document.getElementById("cleanedText").value = data.content?.stage3_cleaned || "";
-      document.getElementById("translatedText").value = data.content?.stage4_translated || "";
-
-      if (projectDirHandle && p.saved_filename) {
-        try {
-          const audioHandle = await projectDirHandle.getFileHandle(p.saved_filename);
-          const audioFile = await audioHandle.getFile();
-          await loadAudioFileBuffer(audioFile);
-        } catch (e) {
-          document.getElementById("playerAudioLabel").textContent = `${p.saved_filename} (Select file above to play)`;
-        }
-      } else {
-        document.getElementById("playerAudioLabel").textContent = p.saved_filename ? `${p.saved_filename} (Select file above to play)` : "No audio linked";
-      }
-
-      computeTextDiff();
-      refreshInteractiveTimestampChips(document.getElementById("verifiedText").value);
-    }
-
-    function generateDefaultSessionId() {
-      const ts = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
-      const name = `Session_${ts}`;
-      activeSession.session_id = name;
-      document.getElementById("metaSessionId").textContent = name;
-    }
 
     window.openPriorModal = function() {
       scanProjectFolder();
@@ -770,43 +688,234 @@
       m.classList.toggle("flex");
     };
 
-    // ================= 3. AUDIO INGESTION & MIC RECORDING =================
+    async function scanProjectFolder() {
+      const listEl = document.getElementById("priorSessionList");
+      if (!projectDirHandle) {
+        listEl.innerHTML = '<span class="text-slate-500">No project folder connected. Select a directory or pick a file below.</span>';
+        return;
+      }
+
+      listEl.innerHTML = '<span class="text-slate-500">Scanning connected directory...</span>';
+      const sessions = [];
+
+      try {
+        for await (const entry of projectDirHandle.values()) {
+          if (entry.kind === "file" && entry.name.endsWith(".session.json")) {
+            const file = await entry.getFile();
+            const text = await file.text();
+            try {
+              const data = JSON.parse(text);
+              sessions.push({
+                filename: entry.name,
+                session_id: data.session_id || entry.name,
+                last_modified: new Date(file.lastModified).toLocaleString(),
+                completed_stages: data.completed_stages || [],
+                has_audio: Boolean(data.provenance?.saved_filename),
+                data: data
+              });
+            } catch (e) {}
+          }
+        }
+
+        if (sessions.length === 0) {
+          listEl.innerHTML = `<span class="text-slate-500">No .session.json files in ${projectDirHandle.name}/</span>`;
+          return;
+        }
+
+        listEl.innerHTML = sessions.map((s, idx) => `
+          <div class="flex items-center justify-between p-2 rounded bg-slate-900 border border-slate-800 hover:border-sky-500 transition">
+            <div>
+              <p class="font-bold text-slate-200 text-xs">${s.session_id}</p>
+              <p class="text-[10px] text-slate-400">Modified: ${s.last_modified}</p>
+              <div class="flex gap-1.5 mt-1">
+                ${s.completed_stages.map(st => `<span class="px-1.5 py-0.2 bg-slate-800 text-[9px] rounded text-sky-300 border border-slate-700">${st}</span>`).join("")}
+                ${s.has_audio ? '<span class="px-1.5 py-0.2 bg-sky-950 text-[9px] rounded text-sky-400 border border-sky-800">Audio Linked</span>' : ''}
+              </div>
+            </div>
+            <button onclick="restoreSessionFromIndex(${idx})" class="btn-studio h-7 px-2.5 text-xs">
+              Recall
+            </button>
+          </div>
+        `).join("");
+
+        window._cachedFolderSessions = sessions;
+      } catch (err) {
+        listEl.innerHTML = `<span class="text-rose-400">Scan error: ${err.message}</span>`;
+      }
+    }
+
+    window.restoreSessionFromIndex = async function(idx) {
+      const s = window._cachedFolderSessions?.[idx];
+      if (!s) return;
+      await restoreSessionState(s.data);
+      togglePriorModal();
+      setStatus(`Recalled session: ${s.session_id}`);
+    };
+
+    window.handleSessionFilePicker = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        try {
+          const data = JSON.parse(event.target.result);
+          await restoreSessionState(data);
+          togglePriorModal();
+          setStatus(`Imported session: ${file.name}`);
+        } catch (err) {
+          alert("Invalid session JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    async function restoreSessionState(data) {
+      // 1. Immediately purge old session audio so no residual sound lingers
+      const player = document.getElementById("audioPlayer");
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      selectedAudioBuffer = null;
+      rawAudioFile = null;
+      document.getElementById("playerAudioLabel").innerHTML = '<span class="text-slate-500">Checking audio link...</span>';
+
+      // 2. Hydrate session data
+      Object.assign(activeSession, data);
+
+      if (data.project) {
+        document.getElementById("topProjectBadge").textContent = data.project;
+      }
+
+      document.getElementById("rawText").value = data.content?.stage1_raw || "";
+      document.getElementById("verifiedText").value = data.content?.stage2_verified || data.content?.stage1_raw || "";
+      document.getElementById("cleanedText").value = data.content?.stage3_cleaned || "";
+      document.getElementById("translatedText").value = data.content?.stage4_translated || "";
+
+      if (data.content?.stage1_raw) {
+        transcriptGeneratedInSession = true;
+        lockTranscriptionInputs(true);
+      } else {
+        transcriptGeneratedInSession = false;
+        lockTranscriptionInputs(false);
+      }
+
+      computeTextDiff();
+      refreshInteractiveTimestampChips(document.getElementById("verifiedText").value);
+
+      // 3. Attempt audio recovery from IndexedDB or connected folder
+      const p = data.provenance || {};
+      const expectedFilename = p.saved_filename;
+      let audioRestored = false;
+
+      // Try IndexedDB Vault first
+      if (data.session_id) {
+        const cached = await retrieveAudioFromVault(data.session_id);
+        if (cached && cached.blob) {
+          await loadAudioFileBuffer(cached.blob, false);
+          audioRestored = true;
+        }
+      }
+
+      // Try Project Folder Handle next
+      if (!audioRestored && projectDirHandle && expectedFilename) {
+        try {
+          const audioHandle = await projectDirHandle.getFileHandle(expectedFilename);
+          const file = await audioHandle.getFile();
+          await loadAudioFileBuffer(file, false);
+          audioRestored = true;
+        } catch (e) {
+          console.warn("Could not find audio file in project folder:", e);
+        }
+      }
+
+      // If audio file wasn't found locally, render a direct link button
+      if (!audioRestored) {
+        if (expectedFilename) {
+          document.getElementById("playerAudioLabel").innerHTML = `
+            <span class="text-amber-400 font-semibold truncate">⚠️ Unlinked: ${expectedFilename}</span>
+            <button onclick="triggerLinkAudio()" class="ml-2 text-sky-400 underline font-bold hover:text-sky-300">
+              Link Audio File
+            </button>
+          `;
+        } else {
+          document.getElementById("playerAudioLabel").textContent = "No audio linked to this session";
+        }
+      }
+    }
+
+    // ================= 3. AUDIO INGESTION & MASTER CONTROLS =================
+
+    function lockTranscriptionInputs(isLocked) {
+      document.getElementById("recordBtn").disabled = isLocked;
+      document.getElementById("openFileBtn").disabled = isLocked;
+      document.getElementById("mediaUpload").disabled = isLocked;
+    }
+
+    window.triggerOpenAudio = function() {
+      if (transcriptGeneratedInSession) {
+        alert("A transcript has already been generated for this session.\n\nPlease click 'New Transcript' in the top bar to transcribe a new audio file.");
+        return;
+      }
+      document.getElementById("mediaUpload").click();
+    };
+
+    window.triggerLinkAudio = function() {
+      document.getElementById("linkAudioUpload").click();
+    };
+
+    window.handleLinkAudioFile = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      await loadAudioFileBuffer(file, false);
+      await persistAudioToVault(activeSession.session_id, file, file.name);
+      setStatus(`Linked audio: ${file.name}`);
+    };
 
     window.handleFileUpload = async function(event) {
       const file = event.target.files[0];
       if (!file) return;
-      await loadAudioFileBuffer(file);
+      if (transcriptGeneratedInSession) {
+        alert("A transcript has already been generated for this session.\n\nPlease click 'New Transcript' in the top bar to transcribe a new audio file.");
+        return;
+      }
+      await loadAudioFileBuffer(file, true);
+      await startWhisperTranscription();
     };
 
-    window.toggleMicRecord = async function() {
-      const btn = document.getElementById("btnRecordMic");
-      const icon = document.getElementById("micIcon");
-      const label = document.getElementById("micLabel");
+    window.toggleRecording = async function() {
+      if (transcriptGeneratedInSession) {
+        alert("A transcript has already been generated for this session.\n\nPlease click 'New Transcript' in the top bar to transcribe a new audio file.");
+        return;
+      }
 
-      if (!isRecordingMic) {
+      const btn = document.getElementById("recordBtn");
+      const icon = document.getElementById("recordIcon");
+      const text = document.getElementById("recordText");
+
+      if (!isRecording) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           mediaRecorder = new MediaRecorder(stream);
-          audioRecordChunks = [];
+          audioChunks = [];
 
           mediaRecorder.ondataavailable = e => {
-            if (e.data.size > 0) audioRecordChunks.push(e.data);
+            if (e.data.size > 0) audioChunks.push(e.data);
           };
 
           mediaRecorder.onstop = async () => {
-            const audioBlob = new Blob(audioRecordChunks, { type: "audio/webm" });
-            const ts = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "_");
-            const recordedFile = new File([audioBlob], `Mic_${ts}.webm`, { type: "audio/webm" });
-            await loadAudioFileBuffer(recordedFile);
-            stream.getTracks().forEach(track => track.stop());
+            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const recordedFile = new File([blob], `${activeSession.session_id}.webm`, { type: "audio/webm" });
+            stream.getTracks().forEach(t => t.stop());
+            await loadAudioFileBuffer(recordedFile, true);
+            await startWhisperTranscription();
           };
 
           mediaRecorder.start();
-          isRecordingMic = true;
+          isRecording = true;
           icon.textContent = "⏹️";
-          label.textContent = "Stop Recording";
-          btn.classList.add("bg-red-950", "border-red-700", "text-red-300");
-          btn.classList.remove("bg-sky-900", "border-sky-700", "text-sky-200");
+          text.textContent = "Stop";
+          btn.classList.add("bg-rose-950", "border-rose-700", "text-rose-300");
+          setStatus("Recording microphone audio...", true);
         } catch (err) {
           alert("Microphone Access Error: " + err.message);
         }
@@ -814,24 +923,22 @@
         if (mediaRecorder && mediaRecorder.state !== "inactive") {
           mediaRecorder.stop();
         }
-        isRecordingMic = false;
+        isRecording = false;
         icon.textContent = "🎙️";
-        label.textContent = "Record Mic";
-        btn.classList.remove("bg-red-950", "border-red-700", "text-red-300");
-        btn.classList.add("bg-sky-900", "border-sky-700", "text-sky-200");
+        text.textContent = "Record";
+        btn.classList.remove("bg-rose-950", "border-rose-700", "text-rose-300");
+        setStatus("Processing microphone audio...", true);
       }
     };
 
-    async function loadAudioFileBuffer(file) {
+    async function loadAudioFileBuffer(file, shouldSaveToStorage = true) {
       rawAudioFile = file;
       activeSession.provenance.saved_filename = file.name;
       activeSession.provenance.filesize_mb = (file.size / (1024 * 1024)).toFixed(2);
 
-      document.getElementById("metaAudioName").textContent = `${file.name} (${activeSession.provenance.filesize_mb} MB)`;
-      document.getElementById("playerAudioLabel").textContent = file.name;
-
       const player = document.getElementById("audioPlayer");
       player.src = URL.createObjectURL(file);
+      document.getElementById("playerAudioLabel").textContent = `${file.name}`;
 
       const progressContainer = document.getElementById("progressContainer");
       const progressStatus = document.getElementById("progressStatus");
@@ -841,17 +948,18 @@
       try {
         const arrayBuffer = await file.arrayBuffer();
 
+        // Cryptographic SHA-256
         const hashBuf = await crypto.subtle.digest("SHA-256", arrayBuffer);
         const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
         activeSession.provenance.sha256 = hashHex;
-        document.getElementById("metaSha").textContent = hashHex.substring(0, 16) + "...";
 
+        // 16kHz resampled decode for Whisper
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
         const decoded = await audioCtx.decodeAudioData(arrayBuffer);
 
         selectedAudioDuration = decoded.duration;
         activeSession.provenance.duration_fmt = secondsToTimestamp(decoded.duration);
-        document.getElementById("metaDuration").textContent = activeSession.provenance.duration_fmt;
+        document.getElementById("playerAudioLabel").textContent = `${file.name} (${activeSession.provenance.duration_fmt})`;
 
         let monoData;
         if (decoded.numberOfChannels > 1) {
@@ -866,56 +974,78 @@
         }
 
         selectedAudioBuffer = monoData;
-        progressStatus.textContent = `Audio ready (${decoded.duration.toFixed(1)}s, 16kHz mono).`;
+        progressStatus.textContent = `Decoded audio ready (${decoded.duration.toFixed(1)}s).`;
         document.getElementById("progressBar").style.width = "100%";
         document.getElementById("progressPercent").textContent = "Ready";
+
+        // Save raw audio to browser vault
+        if (shouldSaveToStorage) {
+          await persistAudioToVault(activeSession.session_id, file, file.name);
+          if (projectDirHandle) {
+            try {
+              const audioHandle = await projectDirHandle.getFileHandle(file.name, { create: true });
+              const writable = await audioHandle.createWritable();
+              await writable.write(file);
+              await writable.close();
+            } catch (e) {
+              console.warn("Folder audio sync skipped:", e);
+            }
+          }
+        }
+
       } catch (err) {
         alert("Failed to decode audio file: " + err.message);
         progressContainer.classList.add("hidden");
       }
     }
 
-    // ================= 4. PROGRESSIVE STREAMING CHUNKER =================
+    // ================= 4. WEBGPU ACOUSTIC STREAMING =================
 
-    window.cancelTranscription = function() {
+    window.stopTranscription = function() {
       isCancelled = true;
-      document.getElementById("progressStatus").textContent = "Transcription stopped.";
+      setStatus("Halting Whisper transcription...", true);
     };
 
-    window.startWhisperTranscription = async function() {
-      if (!selectedAudioBuffer) return alert("Please select an audio file or record from microphone first.");
+    async function startWhisperTranscription() {
+      if (!selectedAudioBuffer) return;
 
-      const modelId = document.getElementById("modelSelect").value;
+      const modelId = document.getElementById("whisperSelect").value;
+      const device = document.getElementById("computeDevice").value;
       const syntax = document.getElementById("caqdasFormat").value;
-      const btn = document.getElementById("btnTranscribe");
-      const btnCancel = document.getElementById("btnCancel");
+
       const rawBox = document.getElementById("rawText");
       const verBox = document.getElementById("verifiedText");
+      const ticker = document.getElementById("tickerBadge");
+      const stopBtn = document.getElementById("stopTranscribeBtn");
       const progressContainer = document.getElementById("progressContainer");
       const progressStatus = document.getElementById("progressStatus");
       const progressBar = document.getElementById("progressBar");
       const progressPercent = document.getElementById("progressPercent");
-      const metaSpeed = document.getElementById("metaSpeed");
-      const ticker = document.getElementById("tickerBadge");
 
       isCancelled = false;
-      btn.disabled = true;
-      btnCancel.disabled = false;
-      progressContainer.classList.remove("hidden");
+      
+      // Light up and enable the permanently affixed stop button
+      stopBtn.disabled = false;
+      stopBtn.classList.remove("bg-rose-950/40", "border-rose-900", "text-rose-400");
+      stopBtn.classList.add("bg-rose-900", "border-rose-500", "text-white", "animate-pulse");
+
       ticker.classList.remove("hidden");
+      progressContainer.classList.remove("hidden");
+      lockTranscriptionInputs(true);
+
       rawBox.value = "";
       verBox.value = "";
+      document.getElementById("flagJumpContainer").classList.add("hidden");
+      document.getElementById("flagPillsList").innerHTML = "";
 
       const startWallTime = performance.now();
       activeSession.provenance.whisper_model = modelId;
+      activeSession.provenance.device = device;
+      setStatus(`Loading ${modelId} (${device.toUpperCase()})...`, true);
 
       try {
-        if (!transcriber || currentLoadedModel !== modelId) {
-          progressStatus.textContent = `Loading ${modelId} into WebGPU...`;
-
-          const hasWebGPU = "gpu" in navigator;
-          const device = hasWebGPU ? "webgpu" : "wasm";
-
+        if (!transcriber || currentLoadedModel !== `${modelId}::${device}`) {
+          progressStatus.textContent = `Compiling ${modelId} onto ${device}...`;
           transcriber = await pipeline("automatic-speech-recognition", modelId, {
             device: device,
             progress_callback: (p) => {
@@ -927,7 +1057,7 @@
               }
             }
           });
-          currentLoadedModel = modelId;
+          currentLoadedModel = `${modelId}::${device}`;
         }
 
         const sampleRate = 16000;
@@ -938,6 +1068,7 @@
 
         let accumulatedText = "";
         let next30SecCheckpoint = 0.0;
+        let flaggedSegments = [];
 
         for (let c = 0; c < totalChunks; c++) {
           if (isCancelled) break;
@@ -952,12 +1083,11 @@
             paddedChunk.set(chunkAudio);
           }
 
+          // Check RMS silence
           let sum = 0;
           for (let i = 0; i < chunkAudio.length; i++) sum += chunkAudio[i] * chunkAudio[i];
           const rms = Math.sqrt(sum / chunkAudio.length);
-          if (rms < 0.002) {
-            continue;
-          }
+          if (rms < 0.002) continue;
 
           const chunkStartTime = c * chunkDurationSec;
           const timeTag = secondsToTimestamp(chunkStartTime);
@@ -965,7 +1095,7 @@
           const pct = Math.round(((c + 1) / totalChunks) * 100);
           progressBar.style.width = `${pct}%`;
           progressPercent.textContent = `${pct}%`;
-          progressStatus.textContent = `Transcribing chunk ${c + 1} of ${totalChunks} [${timeTag}]...`;
+          progressStatus.textContent = `Transcribing chunk ${c + 1}/${totalChunks} [${timeTag}]...`;
           ticker.textContent = `⏱️ [${timeTag}]`;
 
           const result = await transcriber(paddedChunk, {
@@ -998,6 +1128,12 @@
                 }
               }
 
+              // Hallucination/Repetition flag check
+              const isRepetitive = /(.)\1{4,}/.test(segText) || segText.split(" ").length > 30;
+              if (isRepetitive) {
+                flaggedSegments.push({ sec: Math.floor(segStart), time_fmt: segTimeTag, text: segText.substring(0, 30) });
+              }
+
               accumulatedText += (marker ? marker : " ") + segText;
               rawBox.value = accumulatedText.trim();
               verBox.value = accumulatedText.trim();
@@ -1023,25 +1159,53 @@
 
         activeSession.provenance.elapsed_sec = totalElapsed;
         activeSession.provenance.speed_factor = `${speedFactor}x Real-Time`;
+        activeSession.provenance.flagged_segments = flaggedSegments.length;
 
-        metaSpeed.textContent = `${speedFactor}x Real-Time (${totalElapsed}s)`;
-        progressStatus.textContent = `Complete! (${speedFactor}x Real-Time)`;
+        if (flaggedSegments.length > 0) {
+          const container = document.getElementById("flagJumpContainer");
+          const list = document.getElementById("flagPillsList");
+          container.classList.remove("hidden");
+          list.innerHTML = flaggedSegments.map(f => `
+            <button onclick="seekAudio(${f.sec})" class="px-2 py-0.5 rounded bg-amber-950/80 hover:bg-amber-900 text-amber-300 border border-amber-800 text-[10px] font-mono flex items-center gap-1 transition">
+              ⚠️ [${f.time_fmt}] (${f.text}...)
+            </button>
+          `).join("");
+        }
+
+        transcriptGeneratedInSession = true;
+        progressStatus.textContent = `Complete (${speedFactor}x Real-Time).`;
+        setStatus(`Transcription finished in ${totalElapsed}s (${speedFactor}x speed).`);
+        await executeAutosave();
 
       } catch (err) {
         alert("Transcription Error: " + err.message);
+        setStatus("Transcription failed.");
         console.error(err);
       } finally {
-        btn.disabled = false;
-        btnCancel.disabled = true;
+        // Return stop button to inactive state
+        stopBtn.disabled = true;
+        stopBtn.classList.remove("bg-rose-900", "border-rose-500", "text-white", "animate-pulse");
+        stopBtn.classList.add("bg-rose-950/40", "border-rose-900", "text-rose-400");
         ticker.classList.add("hidden");
+
+        if (transcriptGeneratedInSession) {
+          lockTranscriptionInputs(true);
+        } else {
+          lockTranscriptionInputs(false);
+        }
       }
-    };
+    }
 
     // ================= 5. AUDIO PLAYER & REPLAY CONTROLS =================
 
     function setupAudioPlayerBacktrack() {
       const player = document.getElementById("audioPlayer");
-      player.addEventListener("pause", () => { audioWasPaused = true; });
+      player.preservesPitch = true;
+
+      player.addEventListener("pause", () => {
+        audioWasPaused = true;
+      });
+
       player.addEventListener("play", () => {
         const autoBacktrack = document.getElementById("chkAutoBacktrack").checked;
         if (audioWasPaused && autoBacktrack && player.currentTime > 1.5) {
@@ -1054,16 +1218,23 @@
     window.setPlaySpeed = function(rate) {
       const player = document.getElementById("audioPlayer");
       player.playbackRate = rate;
-      const rates = [1.0, 0.75, 0.5, 0.25];
-      rates.forEach(r => {
-        const id = "spd" + String(r).replace(".", "");
-        const el = document.getElementById(id);
-        if (el) {
-          el.className = (r === rate) 
-            ? "px-2 py-1 bg-sky-800 text-white font-bold" 
-            : "px-2 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border-l border-slate-700";
+      player.preservesPitch = true;
+
+      const btns = {
+        1.0: document.getElementById("spd100"),
+        0.75: document.getElementById("spd075"),
+        0.5: document.getElementById("spd050"),
+        0.25: document.getElementById("spd025")
+      };
+
+      for (let k in btns) {
+        if (parseFloat(k) === rate) {
+          btns[k].className = "px-2.5 py-1 bg-sky-800 text-white font-bold text-xs";
+        } else {
+          btns[k].className = "px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 border-l border-slate-700 text-xs";
         }
-      });
+      }
+      setStatus(`Playback speed set to ${rate}x`);
     };
 
     window.seekAudio = function(seconds) {
@@ -1071,6 +1242,7 @@
       if (!player.src) return;
       player.currentTime = Math.max(0, seconds);
       player.play();
+      setStatus(`Audio sought to ${secondsToTimestamp(seconds)}`);
     };
 
     function setupKeyboardShortcuts() {
@@ -1092,10 +1264,10 @@
 
     function secondsToTimestamp(sec) {
       const s = Math.floor(sec);
-      const hrs = String(Math.floor(s / 3600)).padStart(2, '0');
-      const mins = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-      const secs = String(s % 60).padStart(2, '0');
-      return `${hrs}:${mins}:${secs}`;
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      return `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
     }
 
     function timestampToSeconds(tsStr) {
@@ -1105,8 +1277,6 @@
       if (parts.length === 2) return parts[0]*60 + parts[1];
       return 0;
     }
-
-    // ================= 6. TIMESTAMPS & TEXT DIFFS =================
 
     function refreshInteractiveTimestampChips(content) {
       const chipsWrapper = document.getElementById("tsChipsWrapper");
@@ -1134,6 +1304,7 @@
     window.handleVerifiedInput = function() {
       computeTextDiff();
       refreshInteractiveTimestampChips(document.getElementById("verifiedText").value);
+      queueAutosave();
     };
 
     function computeTextDiff() {
@@ -1143,7 +1314,7 @@
 
       if (!raw) {
         badge.textContent = "0 edits vs raw";
-        badge.className = "text-slate-400 font-semibold";
+        badge.className = "text-[11px] font-mono px-2 py-1 rounded bg-slate-950 text-slate-400 border border-slate-800";
         return;
       }
 
@@ -1158,19 +1329,20 @@
 
       activeSession.provenance.verified_edits_count = edits;
       badge.textContent = `${edits} edits vs raw`;
-      badge.className = edits > 0 ? "text-sky-300 font-bold" : "text-slate-400 font-semibold";
+      badge.className = edits > 0 
+        ? "text-[11px] font-mono px-2 py-1 rounded bg-sky-950 text-sky-300 border border-sky-800"
+        : "text-[11px] font-mono px-2 py-1 rounded bg-slate-950 text-slate-400 border border-slate-800";
     }
 
     window.reloadRawIntoEditor = function() {
-      if (!confirm("Revert Stage 2 text to the Stage 1 raw transcript?")) return;
+      if (!confirm("Revert Stage 2 text back to the Stage 1 raw transcript?")) return;
       document.getElementById("verifiedText").value = document.getElementById("rawText").value;
       handleVerifiedInput();
     };
 
-// ================= 7. DIRECT LLM STREAMING ENGINE (WITH CHUNKING & INTERRUPT) =================
+    // ================= 6. DIRECT LLM STREAMING ENGINE =================
 
-    // Splits long transcripts by paragraph/timestamps into safe ~1000-word chunks
-    function chunkTranscriptText(text, maxWords = 1000) {
+    function chunkTranscriptText(text, maxWords = 1400) {
       const paragraphs = text.split("\n");
       const chunks = [];
       let currentChunk = [];
@@ -1188,10 +1360,7 @@
         }
       }
 
-      if (currentChunk.length > 0) {
-        chunks.push(currentChunk.join("\n"));
-      }
-
+      if (currentChunk.length > 0) chunks.push(currentChunk.join("\n"));
       return chunks.length > 0 ? chunks : [text];
     }
 
@@ -1214,10 +1383,18 @@
       return parts.join(" ") + "\n\n" + rules.map((r, i) => `${i+1}. ${r}`).join("\n");
     }
 
+    window.stopLLMStream = function() {
+      if (activeLLMController) {
+        activeLLMController.abort();
+        activeLLMController = null;
+        setStatus("LLM generation halted by user.");
+      }
+    };
+
     window.triggerTransform = function() {
       const prompt = buildTransformSystemPrompt();
       const srcText = document.getElementById("verifiedText").value.trim();
-      if (!srcText) return alert("Stage 2 verified text is empty.");
+      if (!srcText) return alert("Step 2 verified text is empty.");
       streamLLMDirect("transform", srcText, "cleanedText", "stage3TPS", prompt);
     };
 
@@ -1234,35 +1411,26 @@
       streamLLMDirect("translate", srcText, "translatedText", "stage4TPS", sysPrompt);
     };
 
-    // User Stop/Interrupt Function
-    window.stopLLMStream = function() {
-      if (activeLLMController) {
-        activeLLMController.abort();
-        activeLLMController = null;
-      }
-    };
-
     async function streamLLMDirect(action, text, targetElementId, speedLabelId, systemPrompt) {
       const targetBox = document.getElementById(targetElementId);
       const speedLabel = document.getElementById(speedLabelId);
-      
+
       const btnTransform = document.getElementById("btnTransform");
       const btnStopTransform = document.getElementById("btnStopTransform");
-      const btnTransStage2 = document.getElementById("btnTransStage2");
-      const btnTransStage3 = document.getElementById("btnTransStage3");
+      const btnTrans2 = document.getElementById("btnTrans2");
+      const btnTrans3 = document.getElementById("btnTrans3");
       const btnStopTranslate = document.getElementById("btnStopTranslate");
 
       targetBox.value = "";
-      speedLabel.textContent = "Chunking text & connecting to LLM...";
+      setStatus(`Running ${action} on ${currentConfig.llm_model}...`, true);
 
-      // Toggle relevant buttons
       if (action === "transform") {
         btnTransform.disabled = true;
-        btnStopTransform.disabled = false;
+        btnStopTransform.classList.remove("hidden");
       } else {
-        btnTransStage2.disabled = true;
-        btnTransStage3.disabled = true;
-        btnStopTranslate.disabled = false;
+        btnTrans2.disabled = true;
+        btnTrans3.disabled = true;
+        btnStopTranslate.classList.remove("hidden");
       }
 
       let cleanUrl = currentConfig.llm_url.trim().replace(/\/+$/, "");
@@ -1273,8 +1441,7 @@
         headers["Authorization"] = `Bearer ${currentConfig.llm_key.trim()}`;
       }
 
-      // Split text into safe chunks of ~1000 words
-      const chunks = chunkTranscriptText(text, 1000);
+      const chunks = chunkTranscriptText(text, 1400);
       const startWallTime = performance.now();
       let totalTokens = 0;
       activeSession.provenance.llm_model = currentConfig.llm_model;
@@ -1284,8 +1451,6 @@
       try {
         for (let i = 0; i < chunks.length; i++) {
           if (activeLLMController?.signal.aborted) break;
-
-          speedLabel.textContent = `Processing chunk ${i + 1} of ${chunks.length}...`;
 
           const payload = {
             model: currentConfig.llm_model,
@@ -1305,7 +1470,7 @@
           });
 
           if (!response.ok) {
-            throw new Error(`Endpoint returned HTTP ${response.status}: ${await response.text()}`);
+            throw new Error(`Endpoint HTTP ${response.status}: ${await response.text()}`);
           }
 
           const reader = response.body.getReader();
@@ -1338,36 +1503,40 @@
             }
           }
 
-          // Add a spacing between chunks if more chunks remain
           if (i < chunks.length - 1 && !activeLLMController?.signal.aborted) {
             targetBox.value += "\n\n";
-            targetBox.scrollTop = targetBox.scrollHeight;
           }
         }
 
         const elapsed = ((performance.now() - startWallTime) / 1000).toFixed(1);
         const tps = (totalTokens / elapsed).toFixed(1);
-        speedLabel.textContent = `Completed ${chunks.length} chunks • ${tps} TPS (${totalTokens} tokens in ${elapsed}s)`;
+        activeSession.provenance.llm_tps = tps;
+        speedLabel.textContent = `Speed: ${tps} TPS (${totalTokens} tokens in ${elapsed}s)`;
+        setStatus(`${action} completed successfully.`);
+        await executeAutosave();
 
       } catch (err) {
         if (err.name === 'AbortError') {
-          speedLabel.textContent = `Stopped by user (${totalTokens} tokens generated).`;
+          speedLabel.textContent = `Halted by user (${totalTokens} tokens).`;
+          await executeAutosave();
         } else {
-          alert(`LLM Connection Error: ${err.message}\n\nMake sure Ollama is running and listening on localhost:11434.`);
+          alert(`LLM Connection Error: ${err.message}\n\nEnsure endpoint is listening at: ${cleanUrl}`);
           speedLabel.textContent = "Inference failed.";
-          console.error(err);
         }
       } finally {
-        btnTransform.disabled = false;
-        btnStopTransform.disabled = true;
-        btnTransStage2.disabled = false;
-        btnTransStage3.disabled = false;
-        btnStopTranslate.disabled = true;
+        if (action === "transform") {
+          btnTransform.disabled = false;
+          btnStopTransform.classList.add("hidden");
+        } else {
+          btnTrans2.disabled = false;
+          btnTrans3.disabled = false;
+          btnStopTranslate.classList.add("hidden");
+        }
         activeLLMController = null;
       }
     }
 
-    // ================= 8. PERSISTENT LLM CONFIG =================
+    // ================= 7. PERSISTENT LLM CONFIG =================
 
     function loadSavedConfig() {
       try {
@@ -1386,7 +1555,7 @@
     }
 
     function updateActiveLLMBadges() {
-      const typeLabel = currentConfig.preset_type === "ollama" ? "Ollama" 
+      const typeLabel = currentConfig.preset_type === "ollama" ? "Local Ollama" 
                       : currentConfig.preset_type === "lan" ? "LAN vLLM" : "Cloud";
       const summary = `${typeLabel}: ${currentConfig.llm_model}`;
       document.getElementById("stage3ActiveLlmLabel").textContent = `${summary} @ ${currentConfig.llm_url}`;
@@ -1414,15 +1583,15 @@
       const tabCloud = document.getElementById("tabCloud");
 
       [tabOllama, tabLan, tabCloud].forEach(t => {
-        t.className = "h-9 rounded transition text-slate-400 border border-transparent flex items-center justify-center";
+        t.className = "h-8 rounded transition text-slate-400 border border-transparent";
       });
 
-      const activeClasses = "h-9 rounded transition bg-sky-900 text-sky-200 font-bold border border-sky-700 flex items-center justify-center";
+      const activeClasses = "h-8 rounded transition bg-sky-900 text-sky-200 font-bold border border-sky-700";
 
       if (type === "ollama") {
         tabOllama.className = activeClasses;
         if (setDefaults) {
-          document.getElementById("cfgUrl").value = "http://localhost:11434/v1";
+          document.getElementById("cfgUrl").value = "http://127.0.0.1:11434/v1";
           document.getElementById("cfgKey").value = "EMPTY";
         }
       } else if (type === "lan") {
@@ -1487,7 +1656,7 @@
         resultBox.textContent = `❌ Connection Error: ${e.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "🔍 Test & Pull Models";
+        btn.textContent = "🔍 Test Connection & Pull Models";
       }
     };
 
@@ -1505,17 +1674,89 @@
       saveConfigToStorage();
       updateActiveLLMBadges();
       toggleConfigModal();
+      setStatus("LLM parameters saved and applied.");
     };
 
-    // ================= 9. CAQDAS AUDIT EXPORT =================
+    // ================= 8. SESSION SAVE & AUDIT EXPORT =================
 
-    window.exportAuditSession = function() {
+    window.queueAutosave = function() {
+      clearTimeout(autosaveDebounceTimer);
+      autosaveDebounceTimer = setTimeout(() => {
+        executeAutosave();
+      }, 1200);
+    };
+
+    async function executeAutosave() {
+      if (!activeSession.session_id) return;
+
+      const raw = document.getElementById("rawText").value;
+      const ver = document.getElementById("verifiedText").value;
+      const clean = document.getElementById("cleanedText").value;
+      const trans = document.getElementById("translatedText").value;
+
+      if (!raw && !ver && !clean && !trans) return;
+
+      activeSession.last_modified = new Date().toISOString();
+      activeSession.content.stage1_raw = raw;
+      activeSession.content.stage2_verified = ver;
+      activeSession.content.stage3_cleaned = clean;
+      activeSession.content.stage4_translated = trans;
+
+      activeSession.config.caqdas_syntax = document.getElementById("caqdasFormat").value;
+      activeSession.config.target_lang = document.getElementById("globalTargetLang").value;
+
+      activeSession.completed_stages = [];
+      if (raw) activeSession.completed_stages.push("Stage 1 (Raw ASR)");
+      if (ver) activeSession.completed_stages.push("Stage 2 (Verified)");
+      if (clean) activeSession.completed_stages.push("Stage 3 (Dialogue)");
+      if (trans) activeSession.completed_stages.push("Stage 4 (Translated)");
+
+      const jsonStr = JSON.stringify(activeSession, null, 2);
+      const filename = `${activeSession.session_id}.session.json`;
+
+      if (projectDirHandle) {
+        try {
+          const fileHandle = await projectDirHandle.getFileHandle(filename, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          const d = new Date().toLocaleTimeString();
+          setStatus(`Autosaved to disk at ${d}`);
+        } catch (e) {
+          console.warn("Folder autosave failed:", e);
+        }
+      }
+    }
+
+    window.saveProjectSession = async function() {
+      await executeAutosave();
+      const jsonStr = JSON.stringify(activeSession, null, 2);
+      const filename = `${activeSession.session_id}.session.json`;
+
+      if (rawAudioFile) {
+        await persistAudioToVault(activeSession.session_id, rawAudioFile, rawAudioFile.name);
+      }
+
+      if (projectDirHandle) {
+        alert(`Session state saved to directory '${projectDirHandle.name}':\n\n📄 ${filename}`);
+        return;
+      }
+
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus(`Session JSON downloaded: ${filename}`);
+    };
+
+    function buildAuditTrailDocument() {
       const raw = document.getElementById("rawText").value.trim();
       const verified = document.getElementById("verifiedText").value.trim();
       const cleaned = document.getElementById("cleanedText").value.trim();
       const trans = document.getElementById("translatedText").value.trim();
-
-      if (!raw && !verified && !cleaned && !trans) return alert("Nothing to export.");
 
       const timestampISO = new Date().toISOString();
       let doc = "===============================================================================\n";
@@ -1523,59 +1764,96 @@
       doc += "===============================================================================\n";
       doc += `Generated:            ${timestampISO}\n`;
       doc += `Session ID:           ${activeSession.session_id}\n`;
-      doc += `Archived Audio File:  ${rawAudioFile ? rawAudioFile.name : (activeSession.provenance.saved_filename || "Unknown")}\n`;
-      doc += `Cryptographic SHA256: ${activeSession.provenance.sha256}\n`;
-      doc += `Audio File Size:      ${activeSession.provenance.filesize_mb} MB\n`;
-      doc += `Audio Duration:       ${document.getElementById("metaDuration").textContent}\n`;
-      doc += `Whisper Engine:       WebGPU ONNX (${document.getElementById("modelSelect").value})\n`;
-      doc += `Acoustic Speed:       ${document.getElementById("metaSpeed").textContent}\n`;
-      doc += `LLM Engine:           ${currentConfig.llm_model} @ ${currentConfig.llm_url}\n`;
-      doc += `Manual Word Edits:    ${document.getElementById("diffCounterBadge").textContent}\n`;
+      doc += `Project Subfolder:    ${activeSession.project}\n`;
+      doc += `Archived Audio File:  ${activeSession.provenance.saved_filename || 'N/A'}\n`;
+      doc += `Cryptographic SHA256: ${activeSession.provenance.sha256 || 'N/A'}\n`;
+      doc += `File Size:            ${activeSession.provenance.filesize_mb || 0} MB\n`;
+      doc += `Recording Duration:   ${activeSession.provenance.duration_fmt || '00:00:00'}\n\n`;
+
+      doc += "[MODEL & ACOUSTIC PROVENANCE]\n";
+      doc += `Engine:               Transformers.js (ONNX Runtime Web)\n`;
+      doc += `Model ID:             ${activeSession.provenance.whisper_model || 'N/A'}\n`;
+      doc += `Compute Hardware:     ${(activeSession.provenance.device || 'webgpu').toUpperCase()}\n`;
+      doc += `STT Processing Time:  ${activeSession.provenance.elapsed_sec || 0}s (${activeSession.provenance.speed_factor || '1.0x'})\n`;
+      doc += `Acoustic Warnings:    ${activeSession.provenance.flagged_segments || 0} anomaly segments\n\n`;
+
+      doc += "[LLM EDITS]\n";
+      doc += `Manual Word Edits:    ${activeSession.provenance.verified_edits_count || 0} modifications relative to raw ASR\n`;
+      doc += `LLM Engine:           ${activeSession.provenance.llm_model || 'N/A'}\n`;
+      doc += `LLM Speed:            ${activeSession.provenance.llm_tps || 0} Tokens/sec\n`;
       doc += `Target Language:      ${document.getElementById("globalTargetLang").value}\n`;
       doc += "===============================================================================\n\n";
 
-      if (raw) doc += `--- 1. STAGE 1: RAW TRANSCRIPT (VERBATIM EVIDENTIARY RECORD) ---\n${raw}\n\n`;
+      if (raw) doc += `--- 1. STAGE 1: RAW TRANSCRIPT (EVIDENTIARY RECORD) ---\n${raw}\n\n`;
       if (verified) doc += `--- 2. STAGE 2: MANUALLY VERIFIED & EDITED TRANSCRIPT ---\n${verified}\n\n`;
       if (cleaned) doc += `--- 3. STAGE 3: LLM EDITED TRANSCRIPT ---\n${cleaned}\n\n`;
       if (trans) doc += `--- 4. STAGE 4: LLM TRANSLATED TRANSCRIPT ---\n${trans}\n\n`;
+
+      return doc;
+    }
+
+    window.saveTxtFile = async function() {
+      const doc = buildAuditTrailDocument();
+      const defaultName = `${activeSession.session_id || 'Transcript'}_CAQDAS_Export.txt`;
+
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: defaultName,
+            types: [{
+              description: 'Text Documents (*.txt)',
+              accept: { 'text/plain': ['.txt'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(doc);
+          await writable.close();
+          setStatus(`Saved .txt: ${handle.name}`);
+          alert(`File successfully saved:\n\n${handle.name}`);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
 
       const blob = new Blob([doc], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${activeSession.session_id}_CAQDAS_Audit_${new Date().toISOString().slice(0, 10)}.txt`;
+      a.download = defaultName;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      setStatus("Saved .txt via browser download.");
     };
 
     window.resetSession = function() {
-      if (!confirm("Start new session? Unsaved text will be cleared.")) return;
+      if (!confirm("Start new transcript session? Any unsaved changes will be cleared.")) return;
       document.getElementById("rawText").value = "";
       document.getElementById("verifiedText").value = "";
       document.getElementById("cleanedText").value = "";
       document.getElementById("translatedText").value = "";
-      document.getElementById("metaSpeed").textContent = "Ready";
-      document.getElementById("metaAudioName").textContent = "None loaded";
-      document.getElementById("metaDuration").textContent = "00:00:00";
-      document.getElementById("metaSha").textContent = "Pending...";
-      document.getElementById("playerAudioLabel").textContent = "No audio loaded";
-      document.getElementById("timestampBar").classList.add("hidden");
-      document.getElementById("diffCounterBadge").textContent = "0 edits vs raw";
 
       const player = document.getElementById("audioPlayer");
       player.pause();
-      player.src = "";
+      player.removeAttribute("src");
+      player.load();
       selectedAudioBuffer = null;
       rawAudioFile = null;
 
-      generateDefaultSessionId();
-    };
+      document.getElementById("playerAudioLabel").textContent = "No audio loaded";
+      document.getElementById("tickerBadge").classList.add("hidden");
+      document.getElementById("flagJumpContainer").classList.add("hidden");
+      document.getElementById("timestampBar").classList.add("hidden");
+      document.getElementById("diffCounterBadge").textContent = "0 edits vs raw";
 
-    window.copyText = function(id) {
-      const el = document.getElementById(id);
-      if (!el.value) return alert("Text is empty.");
-      navigator.clipboard.writeText(el.value);
-      alert("Copied to clipboard!");
+      transcriptGeneratedInSession = false;
+      lockTranscriptionInputs(false);
+
+      generateDefaultSessionName();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setStatus("New transcript session ready.");
     };
   </script>
 </body>
